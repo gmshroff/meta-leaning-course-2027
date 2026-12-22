@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CSE618 Meta-Learning, seventh edition, Winter 2027 at IIIT Delhi.">
+  <title>CSE618 Meta-Learning · Winter 2027</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <p class="eyebrow">IIIT Delhi · CSE618 · Winter 2027</p>
+      <h1>Meta-Learning <span>· 7th Edition</span></h1>
+      <p class="instructor">Prof. Gautam Shroff</p>
+      <p class="meetings">Mondays and Thursdays</p>
+      <p class="utility-links"><a href="https://iiitd.ac.in/sites/default/files/docs/education/2027/Academic%20Calendar_Winter%20Semester%202027%20AY%2026-27%20%282%29.pdf">Winter 2027 academic calendar</a><span aria-hidden="true">·</span><a href="https://sites.google.com/view/meta-learning6thed/home" target="_blank" rel="noopener noreferrer">Previous edition (6th)</a></p>
+    </div>
+  </header>
+
+  <nav class="site-nav" aria-label="Course sections">
+    <div class="wrap"><a href="#about">About</a><a href="#course-outcomes">Course Outcomes</a><a href="#prerequisites">Prerequisites</a><a href="#evaluation">Evaluation</a><a href="#schedule">Schedule</a><a href="#assignments">Assignments</a><a href="#tools">Tools</a><a href="#references">References</a></div>
+  </nav>
+
+  <main id="main" class="wrap">
+    <section id="about" aria-labelledby="about-title">
+      <h2 id="about-title">About</h2>
+      <p>This course studies what can be learned about how to learn. It begins with metric-, optimization-, and model-based meta-learning, then covers continual learning, test-time adaptation, and in-context learning. The second half extends the same ideas to AutoML, LLM-driven program evolution, prompt meta-evolution, and agent harness optimization. The course also examines how models learn to direct their own weight updates, how demonstrations and verified feedback can be combined in post-training, and what evidence supports claims of recursive self-improvement.</p>
+      <p>In Lecture 2, we introduce <strong><a href="https://docs.numer.ai/">Numerai Classic</a></strong> and <strong><a href="https://arcprize.org/arc-agi/3">ARC-AGI-3</a></strong> together: Numerai is the setting for both assignments, while ARC-AGI-3 is a lecture case study in learning to learn <em>efficiently</em> in interactive settings.</p>
+    </section>
+
+    <section id="course-outcomes" aria-labelledby="course-outcomes-title">
+      <h2 id="course-outcomes-title">Course Outcomes</h2>
+      <p>By the end of the course, students will be able to:</p>
+      <ol>
+        <li><strong>Choose and apply traditional meta-learning methods</strong> when examples are scarce, data distributions shift, or feedback arrives during use.</li>
+        <li><strong>Apply traditional meta-learning and related tools to Numerai forecasting</strong> by using tabular foundation models and learning how to combine predictors across time, with leakage-aware walk-forward validation.</li>
+        <li><strong>Apply meta-evolution to agentic AutoML</strong> by using feedback from earlier trials to improve the prompts and harnesses that guide pipeline search.</li>
+        <li><strong>Connect traditional meta-learning, meta-evolution in AutoML, and foundation-model adaptation</strong> by explaining what each learns, what it adapts, and what transfers to new tasks.</li>
+      </ol>
+    </section>
+
+    <section id="prerequisites" aria-labelledby="prerequisites-title">
+      <h2 id="prerequisites-title">Prerequisites</h2>
+      <ul><li>A prior machine-learning course.</li><li>Prior or concurrent deep learning.</li><li>Python and pandas proficiency.</li><li>Familiarity with training neural networks in PyTorch.</li></ul>
+    </section>
+
+    <section id="evaluation" aria-labelledby="evaluation-title">
+      <h2 id="evaluation-title">Evaluation</h2>
+      <p>Evaluation includes six in-class quizzes, a mid-semester exam, an end-semester exam, two programming assignments that will be evaluated (only) via presentation sessions (with only <em>handwritten</em> notes allowed). Quizzes, exams and presentations are in class; implementation and experimentation take place outside class.</p>
+      <dl class="assessment"><dt>Quizzes 30% </dt><dd>Six in-class quizzes, including assignment-focused Quizzes 3 and 6.</dd><dt>Exams 60%</dt><dd>Mid-semester and end-semester exams; dates to be announced.</dd><dt>Programming assignments</dt><dd>Two submissions, assessed through the corresponding quizzes.</dd><dt>Presentations 10%</dt><dd>One graded student-presentation for both assignments.</dd></dl>
+    </section>
+
+    <section id="schedule" aria-labelledby="schedule-title">
+      <h2 id="schedule-title">Schedule</h2>
+      <p class="section-intro">Lectures, conceptual synthesis, quizzes, and student talks. Readings in brackets link to the bibliography below.</p>
+      <div class="table-scroll" tabindex="0" aria-label="Scrollable lecture schedule">
+        <table>
+          <thead><tr><th scope="col">#</th><th scope="col">Date</th><th scope="col">Topic and milestones</th><th scope="col">Readings</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>Mon 11 Jan</td><td>Meta-learning: tasks, support and query sets, inner and outer loops</td><td><a href="#ref-1">[1]</a></td></tr>
+            <tr><th scope="row">2</th><td>Thu 14 Jan</td><td>Numerai and ARC-AGI-3: delayed outcomes and interactive feedback</td><td><a href="#ref-n">[N]</a>, <a href="#ref-a">[A]</a>, <a href="#ref-27">[27]</a></td></tr>
+            <tr><th scope="row">3</th><td>Mon 18 Jan</td><td>Metric-based meta-learning and Prototypical Networks</td><td><a href="#ref-2">[2]</a></td></tr>
+            <tr><th scope="row">4</th><td>Thu 21 Jan</td><td>Optimization-based meta-learning and MAML <span class="badge">Quiz 1</span></td><td><a href="#ref-3">[3]</a></td></tr>
+            <tr><th scope="row">5</th><td>Thu 28 Jan</td><td>Fast weights, hypernetworks, and in-context learning</td><td><a href="#ref-4">[4]</a>, <a href="#ref-5">[5]</a>, <a href="#ref-45">[45]</a>, <a href="#ref-46">[46]</a>, <a href="#ref-47">[47]</a></td></tr>
+            <tr><th scope="row">6</th><td>Mon 1 Feb</td><td>Continual learning, forgetting, and concept drift <span class="badge">Assignment 1 released</span></td><td><a href="#ref-6">[6]</a>, <a href="#ref-7">[7]</a></td></tr>
+            <tr><th scope="row">7</th><td>Thu 4 Feb</td><td>Test-time adaptation and LLM self-editing <span class="badge">Quiz 2</span></td><td><a href="#ref-8">[8]</a>, <a href="#ref-30">[30]</a>, <a href="#ref-31">[31]</a>, <a href="#ref-32">[32]</a>, <a href="#ref-48">[48]</a></td></tr>
+            <tr><th scope="row">8</th><td>Mon 8 Feb</td><td>Numerai evaluation: walk-forward splits, overlapping targets, and TabPFN baselines</td><td><a href="#ref-9">[9]</a>, <a href="#ref-10">[10]</a>, <a href="#ref-29">[29]</a>, <a href="#ref-51">[51]</a>, <a href="#ref-52">[52]</a>, <a href="#ref-n">[N]</a></td></tr>
+            <tr><th scope="row">9</th><td>Thu 11 Feb</td><td>Numerai scoring, neutralization, and time-series models for ensemble weighting</td><td><a href="#ref-10">[10]</a>, <a href="#ref-29">[29]</a>, <a href="#ref-53">[53]</a>, <a href="#ref-n">[N]</a></td></tr>
+            <tr><th scope="row">10</th><td>Mon 15 Feb</td><td>Conventional AutoML: random search and Auto-Sklearn 2.0</td><td><a href="#ref-11">[11]</a>, <a href="#ref-12">[12]</a></td></tr>
+            <tr><th scope="row">11</th><td>Thu 18 Feb</td><td>AutoML-Zero and executable search spaces <span class="badge">Assignment 1 due</span> <span class="badge">Quiz 3</span></td><td><a href="#ref-13">[13]</a></td></tr>
+            <tr><th scope="row">12</th><td>Mon 22 Feb</td><td>Conceptual synthesis: what adapts, and on what evidence?</td><td><a href="#ref-1">[1]</a>, <a href="#ref-3">[3]</a>, <a href="#ref-8">[8]</a>, <a href="#ref-12">[12]</a></td></tr>
+            <tr><th scope="row">13</th><td>Mon 8 Mar</td><td>Agentic ML engineering and MLE-bench <span class="badge">Assignment 2 released</span></td><td><a href="#ref-15">[15]</a>, <a href="#ref-14">[14]</a> (supplementary)</td></tr>
+            <tr><th scope="row">14</th><td>Thu 11 Mar</td><td>AlphaEvolve and ShinkaEvolve: search, refinement, and learning to adapt</td><td><a href="#ref-16">[16]</a>, <a href="#ref-17">[17]</a>, <a href="#ref-48">[48]</a>, <a href="#ref-49">[49]</a>, <a href="#ref-50">[50]</a></td></tr>
+            <tr><th scope="row">15</th><td>Mon 15 Mar</td><td>Promptbreeder and GEPA: prompt evolution and trace feedback</td><td><a href="#ref-18">[18]</a>, <a href="#ref-19">[19]</a></td></tr>
+            <tr><th scope="row">16</th><td>Thu 18 Mar</td><td>AlgoEvolve and EvoX: meta-evolution of prompts and search strategies <span class="badge">Quiz 4</span></td><td><a href="#ref-20">[20]</a>, <a href="#ref-21">[21]</a></td></tr>
+            <tr><th scope="row">17</th><td>Mon 29 Mar</td><td>Meta-Harness and self-modifying agents</td><td><a href="#ref-22">[22]</a>, <a href="#ref-40">[40]</a>, <a href="#ref-41">[41]</a></td></tr>
+            <tr><th scope="row">18</th><td>Thu 1 Apr</td><td>AutoSaddler and HarnessOpt-Bench: failure traces and held-out evaluation</td><td><a href="#ref-23">[23]</a>, <a href="#ref-24">[24]</a></td></tr>
+            <tr><th scope="row">19</th><td>Mon 5 Apr</td><td>Agentic AutoML for tabular data and LLM post-training <span class="badge">Quiz 5</span></td><td><a href="#ref-25">[25]</a>, <a href="#ref-26">[26]</a>, <a href="#ref-42">[42]</a>, <a href="#ref-43">[43]</a></td></tr>
+            <tr><th scope="row">20</th><td>Thu 8 Apr</td><td>Joint SFT and RLVR, feedback-based distillation, and transfer</td><td><a href="#ref-10">[10]</a>, <a href="#ref-35">[35]</a>, <a href="#ref-36">[36]</a>, <a href="#ref-37">[37]</a>, <a href="#ref-38">[38]</a>, <a href="#ref-39">[39]</a></td></tr>
+            <tr><th scope="row">21</th><td>Mon 12 Apr</td><td>Conceptual synthesis: predictor, search policy, and harness <span class="badge">Assignment 2 due</span> <span class="badge">Quiz 6</span></td><td><a href="#ref-12">[12]</a>, <a href="#ref-20">[20]</a>, <a href="#ref-22">[22]</a>, <a href="#ref-25">[25]</a>, <a href="#ref-26">[26]</a></td></tr>
+            <tr><th scope="row">22</th><td>Thu 22 Apr</td><td>Student presentations I</td><td>—</td></tr>
+            <tr><th scope="row">23</th><td>Mon 26 Apr</td><td>Student presentations II</td><td>—</td></tr>
+            <tr><th scope="row">24</th><td>Thu 29 Apr</td><td>Student presentations III</td><td>—</td></tr>
+            <tr><th scope="row">25</th><td>Mon 3 May</td><td>ARC-AGI-3 revisited: exploration, world models, and curricula</td><td><a href="#ref-27">[27]</a>, <a href="#ref-28">[28]</a>, <a href="#ref-44">[44]</a></td></tr>
+            <tr><th scope="row">26</th><td>Tue 4 May</td><td>Course synthesis: weight editing, harness evolution, and recursive improvement</td><td><a href="#ref-1">[1]</a>, <a href="#ref-21">[21]</a>, <a href="#ref-22">[22]</a>, <a href="#ref-31">[31]</a>, <a href="#ref-32">[32]</a>, <a href="#ref-33">[33]</a>, <a href="#ref-34">[34]</a>, <a href="#ref-40">[40]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="calendar-note"><p><strong>Calendar note.</strong> CSE618 has no regular meeting on 25 January, 25 February, 1 March, 4 March, 22 March, 25 March, 15 April, or 19 April. The internal-evaluation deadline is 16 April; however, the student presentaton component will be assessed after this date. End-semester exams run 5–13 May; the CSE618 exam date is to be announced.</p></aside>
+    </section>
+
+    <section id="assignments" aria-labelledby="assignments-title">
+      <h2 id="assignments-title">Assignments</h2>
+      <article class="assignment"><h3>Assignment 1 — Establish a trustworthy Numerai baseline</h3><p class="dates">Released 1 February · Due 18 February</p><p>Example (only for reference): Compare a fixed LightGBM model with rolling retraining, or recency weighting and an MLP/LSTM with MAML, Deep incremental learning etc. Use date-based walk-forward splits, respect label availability, and report per-date CORR and performance across time blocks. See <a href="#tools">optional tools</a>.</p></article>
+      <article class="assignment"><h3>Assignment 2 — Test one way to improve the search</h3><p class="dates">Released 8 March · Due 12 April</p><p> Example (only for reference): Compare conventional HPO and fixed-prompt LLM search with one intervention: an evolved mutation prompt, richer trial retrieval in the harness, or agent-generated pipeline components selected by HPO. Match search budgets and evaluate transfer on later replay episodes. See <a href="#tools">optional tools</a>.</p></article>
+      <p>Students submit both assignments by their due dates. Submissions are unmarked: <strong>Quiz 3 on 18 February assesses Assignment 1</strong>, and <strong>Quiz 6 on 12 April assesses Assignment 2</strong>.</p>
+      <p>On 22 April, 26 April, and 29 April, each team gives one graded talk, relying <em>only</em> on <em>handwritten</em> notes, covering both assignments: its baseline and evaluation choices, the search intervention, evidence from later episodes, and one failure or limitation.</p>
+    </section>
+
+    <section id="tools" aria-labelledby="tools-title">
+      <h2 id="tools-title">Tools</h2>
+      <p class="section-intro">Public tools for independent exploration; the model and search options below are optional.</p>
+      <h3>Assignment 1 — Numerai, tabular models, and ensembles</h3>
+      <ul>
+        <li><a href="https://github.com/numerai/NumerAPI">NumerAPI</a> for dataset access.</li>
+        <li><a href="https://github.com/numerai/numerai-tools">numerai-tools</a> for scoring.</li>
+        <li><a href="https://github.com/lightgbm-org/LightGBM">LightGBM</a> for a fixed baseline.</li>
+        <li><a href="https://github.com/PriorLabs/tabpfn">TabPFN</a> and <a href="https://github.com/soda-inria/tabicl">TabICLv2</a> for direct cross-sectional prediction; compare with LightGBM using the same features, historical rows, and walk-forward dates. TabICLv2 offers permissively licensed weights; recent TabPFN checkpoints require license acceptance and carry non-commercial terms.</li>
+        <li><a href="https://huggingface.co/amazon/chronos-3-mini">Chronos-3 Mini</a> for optional temporal ensemble weighting: forecast each base model’s out-of-sample per-date CORR using only scores whose labels have matured at the decision date; compare with equal weights and exponentially weighted past model skill.</li>
+        <li>Optional forecasting alternatives: <a href="https://github.com/google-research/timesfm">TimesFM</a> and <a href="https://github.com/PriorLabs/tabpfn-time-series">TabPFN-TS</a>.</li>
+      </ul>
+      <h3>Assignment 2 — Search and optimization</h3>
+      <ul>
+        <li><a href="https://optuna.org/">Optuna</a> for conventional hyperparameter search under a fixed evaluation budget.</li>
+        <li><a href="https://github.com/autogluon/autogluon">AutoGluon</a> for an optional AutoML and ensembling baseline.</li>
+        <li><a href="https://github.com/gepa-ai/gepa">GEPA</a> for prompt optimization with evaluator feedback.</li>
+        <li><a href="https://github.com/SakanaAI/ShinkaEvolve">ShinkaEvolve</a> for LLM-guided program evolution with a custom evaluator.</li>
+        <li><a href="https://github.com/google-deepmind/alphaevolve">AlphaEvolve</a> for DeepMind’s minimal public implementation.</li>
+        <li><a href="https://github.com/skydiscover-ai/skydiscover">EvoX / SkyDiscover</a> for experimenting with search-strategy evolution.</li>
+        <li><a href="https://arxiv.org/abs/2606.26173" target="_blank" rel="noopener noreferrer">AlgoEvolve</a> as the course’s research reference for evolving mutation prompts.</li>
+        <li><a href="https://github.com/stanford-iris-lab/meta-harness">Meta-Harness</a>, <a href="https://github.com/wecoai/aideml">AIDE</a>, and <a href="https://github.com/facebookresearch/HyperAgents">HyperAgents</a> as public reference implementations for harness optimization and agentic ML engineering.</li>
+      </ul>
+      <h3>Interactive reasoning</h3>
+      <ul><li><a href="https://github.com/arcprize/ARC-AGI">ARC-AGI-3 Python toolkit</a> for independent exploration of interactive environments.</li></ul>
+    </section>
+
+    <section id="references" aria-labelledby="references-title">
+      <h2 id="references-title">References &amp; resources</h2>
+      <p>“Unpublished” means no conference or journal acceptance was publicly verified as of 11 December 2026; the year is the first public preprint year.
+        Note: the number of papers may look daunting: we will cover only a subset of them in detail and others at a very high-level to illustrate unifying ideas
+        being used in different contexts.
+      </p>
+      <ol class="references">
+        <li id="ref-1">Hospedales et al., <a href="https://pubmed.ncbi.nlm.nih.gov/33974543/" target="_blank" rel="noopener noreferrer">Meta-Learning in Neural Networks: A Survey</a> · IEEE Transactions on Pattern Analysis and Machine Intelligence, 2022</li>
+        <li id="ref-2">Snell et al., <a href="https://proceedings.neurips.cc/paper/2017/hash/cb8da6767461f2812ae4290eac7cbc42-Abstract.html" target="_blank" rel="noopener noreferrer">Prototypical Networks for Few-shot Learning</a> · NeurIPS 2017</li><li id="ref-3">Finn et al., <a href="https://proceedings.mlr.press/v70/finn17a.html" target="_blank" rel="noopener noreferrer">Model-Agnostic Meta-Learning for Fast Adaptation of Deep Networks</a> · ICML 2017</li><li id="ref-4">Munkhdalai and Yu, <a href="https://proceedings.mlr.press/v70/munkhdalai17a.html" target="_blank" rel="noopener noreferrer">Meta Networks</a> · ICML 2017</li><li id="ref-5">Brown et al., <a href="https://proceedings.nips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html" target="_blank" rel="noopener noreferrer">Language Models are Few-Shot Learners</a> · NeurIPS 2020</li>
+        <li id="ref-6">Kirkpatrick et al., <a href="https://doi.org/10.1073/pnas.1611835114" target="_blank" rel="noopener noreferrer">Overcoming Catastrophic Forgetting in Neural Networks</a> · PNAS, 2017</li><li id="ref-7">Gama et al., <a href="https://doi.org/10.1145/2523813" target="_blank" rel="noopener noreferrer">A Survey on Concept Drift Adaptation</a> · ACM Computing Surveys, 2014</li><li id="ref-8">Wang et al., <a href="https://openreview.net/pdf?id=uXl3bZLkr3c" target="_blank" rel="noopener noreferrer">Tent: Fully Test-Time Adaptation by Entropy Minimization</a> · ICLR 2021</li><li id="ref-9">Ke et al., <a href="https://papers.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html" target="_blank" rel="noopener noreferrer">LightGBM</a> · NeurIPS 2017</li><li id="ref-10">Cawley and Talbot, <a href="https://jmlr.org/papers/v11/cawley10a.html" target="_blank" rel="noopener noreferrer">On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation</a> · Journal of Machine Learning Research, 2010</li>
+        <li id="ref-11">Bergstra and Bengio, <a href="https://jmlr.org/papers/v13/bergstra12a.html" target="_blank" rel="noopener noreferrer">Random Search for Hyper-Parameter Optimization</a> · Journal of Machine Learning Research, 2012</li><li id="ref-12">Feurer et al., <a href="https://www.jmlr.org/papers/v23/21-0992.html" target="_blank" rel="noopener noreferrer">Auto-Sklearn 2.0: Hands-free AutoML via Meta-Learning</a> · Journal of Machine Learning Research, 2022</li><li id="ref-13">Real et al., <a href="https://proceedings.mlr.press/v119/real20a.html" target="_blank" rel="noopener noreferrer">AutoML-Zero</a> · ICML 2020</li><li id="ref-14">Jiang et al., <a href="https://arxiv.org/abs/2502.13138" target="_blank" rel="noopener noreferrer">AIDE: AI-Driven Exploration in the Space of Code</a> · Unpublished (arXiv, 2025) · Supplementary</li><li id="ref-15">Chan et al., <a href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/7e3767db483c942b883eb4f8cfb74e31-Abstract-Conference.html" target="_blank" rel="noopener noreferrer">MLE-bench</a> · ICLR 2025</li>
+        <li id="ref-16">Novikov et al., <a href="https://arxiv.org/abs/2506.13131" target="_blank" rel="noopener noreferrer">AlphaEvolve</a> · Google DeepMind technical report (TR), 2025</li><li id="ref-17">Lange et al., <a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/7886b9bafe76c52fd568db10ff9772df-Abstract-Conference.html" target="_blank" rel="noopener noreferrer">ShinkaEvolve</a> · ICLR 2026</li><li id="ref-18">Fernando et al., <a href="https://proceedings.mlr.press/v235/fernando24a.html" target="_blank" rel="noopener noreferrer">Promptbreeder</a> · ICML 2024</li><li id="ref-19">Agrawal et al., <a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/0e9e708b6f48e14fd0ac29e167413f76-Abstract-Conference.html" target="_blank" rel="noopener noreferrer">GEPA</a> · ICLR 2026</li><li id="ref-20">Sharma and Shroff, <a href="https://arxiv.org/abs/2606.26173" target="_blank" rel="noopener noreferrer">AlgoEvolve</a> · Unpublished (arXiv, 2026)</li>
+        <li id="ref-21">Liu et al., <a href="https://proceedings.colm.cc/paper_files/paper/2026/hash/fc9f83d9925e6885e8f1ae1e17b3c44b-Abstract-Conference.html" target="_blank" rel="noopener noreferrer">EvoX</a> · COLM 2026</li><li id="ref-22">Lee et al., <a href="https://proceedings.colm.cc/paper_files/paper/2026/file/fde1a69a5b6e554b2f1f727197d2651d-Paper-Conference.pdf" target="_blank" rel="noopener noreferrer">Meta-Harness</a> · COLM 2026</li><li id="ref-23">Park et al., <a href="https://arxiv.org/abs/2608.23041" target="_blank" rel="noopener noreferrer">AutoSaddler</a> · Accepted at NeurIPS 2026</li><li id="ref-24">Ursekar et al., <a href="https://arxiv.org/abs/2608.06301v2" target="_blank" rel="noopener noreferrer">HarnessOpt-Bench</a> · Unpublished (arXiv, 2026)</li><li id="ref-25">Kitharidis et al., <a href="https://arxiv.org/abs/2608.16416" target="_blank" rel="noopener noreferrer">Evolving Executable Pipeline Programs for AutoML with Language Models</a> · Unpublished (arXiv, 2026)</li><li id="ref-26">Sergazinov et al., <a href="https://arxiv.org/abs/2609.16309" target="_blank" rel="noopener noreferrer">Agentic Search Spaces for Tabular Machine Learning</a> · Unpublished (arXiv, 2026)</li>
+        <li id="ref-27">ARC Prize Foundation, <a href="https://arcprize.org/media/ARC_AGI_3_Technical_Report.pdf" target="_blank" rel="noopener noreferrer">ARC-AGI-3 Technical Report</a> · ARC Prize Foundation technical report (TR), 2026</li><li id="ref-28">ARC Prize Foundation, <a href="https://arcprize.org/blog/arc-prize-2026-results-analysis" target="_blank" rel="noopener noreferrer">ARC Prize 2026 Results and Analysis, including the Tufa Labs case</a> · ARC Prize Foundation competition report, 2026</li>
+        <li id="ref-29">Wong and Barahona, <a href="https://arxiv.org/abs/2303.07925" target="_blank" rel="noopener noreferrer">Deep incremental learning models for financial temporal tabular datasets with distribution shifts</a> · Unpublished (arXiv, 2023)</li>
+        <li id="ref-30" value="30">Zweiger et al. (2025), <a href="https://papers.neurips.cc/paper_files/paper/2025/hash/6b41e04c41726e2a60e456d0a2b961ab-Abstract-Conference.html" target="_blank" rel="noopener noreferrer">Self-Adapting Language Models (SEAL)</a> · NeurIPS 2025</li>
+        <li id="ref-31">Fan et al. (2026), <a href="https://arxiv.org/abs/2611.21885v3" target="_blank" rel="noopener noreferrer">Language Models Can Rewrite Their Own Weights</a> (December revision) · Unpublished (arXiv, 2026)</li>
+        <li id="ref-32">Zhang and Li (2026), <a href="https://arxiv.org/abs/2611.29513" target="_blank" rel="noopener noreferrer">Recursive Self-Editing: LLMs Program Their Own Weight Edits for Self-Improvement (SELFWRITE)</a> · Unpublished (arXiv, 2026)</li>
+        <li id="ref-33">Ling et al. (2026), <a href="https://arxiv.org/abs/2611.28833" target="_blank" rel="noopener noreferrer">Self-WSP: Can Language Models Improve Themselves Through Weight-Space Programming?</a> · Unpublished (arXiv, 2026)</li>
+        <li id="ref-34">Hennara et al. (2026), <a href="https://arxiv.org/abs/2611.39858" target="_blank" rel="noopener noreferrer">Edits Without Abilities: Weight-Space Programming on a Small Vision-Language Model</a> · Unpublished (arXiv, 2026)</li>
+        <li id="ref-35">DeepSeek-AI (2025), <a href="https://www.nature.com/articles/s41586-025-09422-z" target="_blank" rel="noopener noreferrer">DeepSeek-R1 Incentivizes Reasoning in LLMs Through Reinforcement Learning</a> · Nature, 2025</li>
+        <li id="ref-36">Fu et al. (2026), <a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/a79699db176ed0efc04a9da171e52112-Abstract-Conference.html" target="_blank" rel="noopener noreferrer">SRFT: A Single-Stage Method with Supervised and Reinforcement Fine-Tuning for Reasoning</a> · ICLR 2026</li>
+        <li id="ref-37">Chen et al. (2026), <a href="https://proceedings.mlr.press/v306/chen26an.html" target="_blank" rel="noopener noreferrer">Beyond Two-Stage Training: Cooperative SFT and RL for LLM Reasoning (BRIDGE)</a> · ICML 2026</li>
+        <li id="ref-38">Hübotter et al. (2026), <a href="https://proceedings.mlr.press/v306/hubotter26a.html" target="_blank" rel="noopener noreferrer">Reinforcement Learning via Self-Distillation (SDPO)</a> · ICML 2026</li>
+        <li id="ref-39">Acikgoz et al. (2026), <a href="https://arxiv.org/abs/2609.31900" target="_blank" rel="noopener noreferrer">Understanding the Synergy between SFT, RLVR, and OPD in LLM Post-Training</a> · Unpublished (arXiv, 2026)</li>
+        <li id="ref-40">Zhang et al. (2026), <a href="https://arxiv.org/abs/2603.19461" target="_blank" rel="noopener noreferrer">Hyperagents</a> · Accepted at NeurIPS 2026</li>
+        <li id="ref-41">Zhang et al. (2025, revised 2026), <a href="https://openreview.net/pdf?id=pUpzQZTvGY" target="_blank" rel="noopener noreferrer">Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents</a> · ICLR 2026</li>
+        <li id="ref-42">Rank et al. (2026), <a href="https://proceedings.mlr.press/v306/rank26a.html" target="_blank" rel="noopener noreferrer">PostTrainBench: Can LLM Agents Automate LLM Post-Training?</a> · ICML 2026</li>
+        <li id="ref-43">Gao et al. (2026), <a href="https://arxiv.org/abs/2611.03698" target="_blank" rel="noopener noreferrer">Training LLM Agents to Automate LLM Post-Training with RSI-Dojo</a> · Unpublished (arXiv, 2026)</li>
+        <li id="ref-44">Wilf et al. (2026), <a href="https://proceedings.mlr.press/v306/wilf26a.html" target="_blank" rel="noopener noreferrer">Propose, Solve, Verify: Self-Play Through Formal Verification</a> · ICML 2026</li>
+        <li id="ref-45">Ha, Dai, and Le (2017), <a href="https://arxiv.org/abs/1609.09106" target="_blank" rel="noopener noreferrer">HyperNetworks</a> · ICLR 2017</li>
+        <li id="ref-46">Phang et al. (2023), <a href="https://proceedings.mlr.press/v202/phang23a.html" target="_blank" rel="noopener noreferrer">HyperTuning: Toward Adapting Large Language Models without Back-propagation</a> · ICML 2023</li>
+        <li id="ref-47">Charakorn et al. (2025), <a href="https://proceedings.mlr.press/v267/charakorn25a.html" target="_blank" rel="noopener noreferrer">Text-to-LoRA: Instant Transformer Adaption</a> · ICML 2025</li>
+        <li id="ref-48">Hubert et al., <a href="https://doi.org/10.1038/s41586-025-09833-y" target="_blank" rel="noopener noreferrer">Olympiad-level formal mathematical reasoning with reinforcement learning (AlphaProof)</a> · Nature, 2026</li>
+        <li id="ref-49">Tsoukalas et al., <a href="https://doi.org/10.1126/science.aej2213" target="_blank" rel="noopener noreferrer">Advancing mathematics research with AI-driven formal proof search (AlphaProof Nexus)</a> · Science, 2026</li>
+        <li id="ref-50">Jumper et al., <a href="https://doi.org/10.1038/s41586-021-03819-2" target="_blank" rel="noopener noreferrer">Highly accurate protein structure prediction with AlphaFold</a> · Nature, 2021</li>
+        <li id="ref-51">Hollmann et al., <a href="https://doi.org/10.1038/s41586-024-08328-6" target="_blank" rel="noopener noreferrer">Accurate predictions on small data with a tabular foundation model (TabPFN)</a> · Nature, 2025</li>
+        <li id="ref-52">Qu et al., <a href="https://proceedings.mlr.press/v306/qu26a.html" target="_blank" rel="noopener noreferrer">TabICLv2: A Better, Faster, Scalable, and Open Tabular Foundation Model</a> · ICML, 2026</li>
+        <li id="ref-53">Amazon Science, <a href="https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language" target="_blank" rel="noopener noreferrer">Introducing Chronos-3: Steering forecasts with natural language</a> · Official model release, 2026</li>
+      </ol>
+      <div id="ref-n" class="resource-box"><h3>[N] Numerai Classic resources</h3><ul><li><a href="https://numer.ai/data">Dataset downloads</a></li><li><a href="https://docs.numer.ai/numerai-tournament/data">Data documentation</a></li><li><a href="https://docs.numer.ai/numerai-tournament/scoring">Scoring</a></li><li><a href="https://docs.numer.ai/numerai-tournament/submissions">Live submissions</a></li></ul></div>
+      <div id="ref-a" class="resource-box">
+        <h3>[A] ARC-AGI-3 resources</h3><p><a href="https://arcprize.org/arc-agi/3">ARC-AGI-3 benchmark page, public games, and SDK links</a></p>
+      </div>
+      </section>
+  </main>
+  <footer><div class="wrap">CSE618 · Meta-Learning · Winter 2027 · IIIT Delhi</div></footer>
+  <script src="script.js"></script>
+</body>
+</html>
