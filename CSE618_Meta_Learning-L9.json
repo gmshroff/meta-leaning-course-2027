@@ -1,0 +1,5013 @@
+[
+  [
+    {
+      "text": "<strong>Lecture 9 / 01</strong> &nbsp; Would you discard the weaker model?",
+      "speech": "Imagine two predictors, each trained on earlier stock data. One gets the extremes right. The other orders a group of stocks in the middle more accurately. Which should we keep? Today we will trace what the two models contribute, first by looking at their prediction vectors, then by examining how the forecasting procedure itself can adapt. We will distinguish three different operations, correcting a common predictor, combining several predictors and measuring the value added beyond a reference.",
+      "shapes": [
+        {
+          "id": "l9_1_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Numerai adaptation, ensembles and scoring",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_1_0_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 67,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "CSE618 Meta-learning   ·   Lecture 9   ·   11 February 2027   ·   Prof. Gautam Shroff",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.91,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_1_0_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 155,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Model A\nOrders the extremes well",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_1_0_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 155,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Model B\nOrders the middle well",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_1_0_4",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 280,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "A model can be useful because it makes different mistakes.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 01</strong> &nbsp; What evidence should survive each forecast?",
+      "speech": "A decision about weights can use past scores and current predictions. It cannot use the outcome we are about to forecast. Start with the mechanism of scoring and then follow one toy cross-section all the way from stored predictions to its score. We will return to this distinction when we learn how to combine model snapshots.",
+      "shapes": [
+        {
+          "id": "l9_1_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 405,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Save both vectors",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_1_1_1",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 452,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_1_1_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 405,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Observe outcomes later",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_1_1_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 452,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_1_1_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 405,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Evaluate the blend",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_1_1_5",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 111,
+          "props": {
+            "text": "A forecast archive lets us test decisions we could have made at the time.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 02</strong> &nbsp; Recall the within-date transformation from Lecture 2",
+      "speech": "CORR rewards the ordering of a cross-section. Transform the prediction ranks into normal quantiles and then enlarge the relative influence of the tails with a signed power of one and a half. On the target side subtract its mean and use the same power. Pearson correlation compares the resulting two vectors. The whole vector matters because changing the position of one stock changes its position relative to others.",
+      "shapes": [
+        {
+          "id": "l9_2_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Why score the whole forecast vector?",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_2_0_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 67,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "CSE618 Meta-learning   ·   Lecture 9   ·   11 February 2027   ·   Prof. Gautam Shroff",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.91,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_2_0_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 155,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Predictions\nRank within date",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_2_0_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 202,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_2_0_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 155,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Gaussian quantiles\nApply signed power",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_2_0_5",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 202,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_2_0_6",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 155,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Correlate with\ntransformed targets",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_2_0_7",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 280,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "text": "The target is centred and raised to the same signed power.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 02</strong> &nbsp; Blend before scoring &nbsp; <a href=\"https://docs.numer.ai/numerai-tournament/scoring/correlation-corr\" target=\"_blank\" rel=\"noopener noreferrer\">[71] https://docs.numer.ai/numerai-tournament/scoring/correlation-corr</a>",
+      "speech": "A monotone rescaling preserves a single model’s ordering but can affect the relative influence of that model in a blend. In our example we average ranks to put both predictors on one scale. Freeze this decision first. Once the targets arrive, score A, B and the equal blend on exactly the same rows. The five-stock example deliberately produces large correlations so we can inspect the calculation.",
+      "shapes": [
+        {
+          "id": "l9_2_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 405,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Align the stocks",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_2_1_1",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 452,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_2_1_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 405,
+          "rot": 0,
+          "z": 111,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Combine scores on\na common scale",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_2_1_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 452,
+          "rot": 0,
+          "z": 112,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_2_1_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 405,
+          "rot": 0,
+          "z": 113,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Rerank the blend\nand recompute CORR",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_2_1_5",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 114,
+          "props": {
+            "text": "Two individual scores cannot tell us how the models disagree.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_2_1_6",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 115,
+          "props": {
+            "text": "[71] https://docs.numer.ai/numerai-tournament/scoring/correlation-corr",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 03</strong> &nbsp; Read the rows as five anonymous stocks",
+      "speech": "At forecast time the two pipelines emit scores on different scales. For illustration replace each score by its within-date ascending rank. Since both use the identical five-stock universe, the ranks are comparable. A places V above X while B does the reverse. Form the equal blend now, without seeing any target. Keep the model versions, issue date, stock identifiers and raw predictions so the combination can be reconstructed.",
+      "shapes": [
+        {
+          "id": "l9_3_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Start with a dated forecast archive",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_3_0_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "Stock          U      V      W      X      Y\nRank A         1      4      3      2      5\nRank B         2      1      3      5      4",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.94,
+            "font": "mono",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_3_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 280,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "Larger ranks indicate higher predictions. The target is still hidden.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 03</strong> &nbsp; Release the outcomes after the blend is fixed",
+      "speech": "In this example the average ranks are strictly increasing in target order. B repaired A’s middle-stock reversal. A preserved the extremes that B misplaced. The ranks of the blend are now one through five. A production submission would be scaled appropriately. Multiplying these ranks by a positive constant preserves their order. Why does getting the order exactly right still produce a CORR slightly below one?",
+      "shapes": [
+        {
+          "id": "l9_3_1_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "text": "Stock          U      V      W      X      Y\nMean rank     1.5    2.5    3.0    3.5    4.5\nTarget        0     0.25   0.50   0.75   1.00",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.94,
+            "font": "mono",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_3_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "The blend puts all five stocks in the correct order.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 04</strong> &nbsp; Rank, Gaussianise and emphasise the tails",
+      "speech": "For each model and the blend, recompute the ranks on this date. The half-rank correction keeps the endpoints finite. Apply the inverse standard normal distribution function and the signed power. The highest stock contributes about 1.451 on the transformed prediction scale. The stock with rank four contributes only about 0.380. This makes extreme ranks especially important. Centre the target on the date and apply the same signed power to its centred values.",
+      "shapes": [
+        {
+          "id": "l9_4_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Recompute CORR on the combined vector",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_4_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "u_i=(r_i-0.5)/n,\\qquad z_i=\\Phi^{-1}(u_i),\\qquad h(v)=\\mathrm{sign}(v)|v|^{3/2}$",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_4_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "Use average ranks for ties. For rank 5 of 5, u = 0.9 and z ≈ 1.282.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 04</strong> &nbsp; Compare the two transformed vectors &nbsp; <a href=\"https://docs.numer.ai/numerai-tournament/scoring/correlation-corr\" target=\"_blank\" rel=\"noopener noreferrer\">Numerai · Correlation (CORR)</a>",
+      "speech": "The displayed vectors are for the blend. They have the same ordering, but the ratios of their extremes to their intermediate entries differ. They are not exact multiples, so Pearson correlation is just below one. To reproduce A and B, permute only the first vector according to their ranks on the previous slide. Averaging the individual correlations gives about 0.694 and misses the gain entirely. Use the actual scorer on the final blend.",
+      "shapes": [
+        {
+          "id": "l9_4_1_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "text": "h(z)      −1.451   −0.380     0     0.380    1.451\nh(y−ȳ)    −0.354   −0.125     0     0.125    0.354",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.94,
+            "font": "mono",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_4_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "Pearson correlation gives A 0.828, B 0.561 and the blend 0.996.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_4_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "Numerai · Correlation (CORR)",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 05</strong> &nbsp; First analyse ordinary Pearson correlation",
+      "speech": "Expand the covariance of A plus B with y. Linearity gives the two correlations in the numerator because the variables have unit variance. The variance of A plus B is two plus twice their mutual correlation. Dividing both numerator and denominator by two would give the same result for the average. This formula applies to a linear blend on a fixed scale. Ranking a blend again introduces a nonlinear operation.",
+      "shapes": [
+        {
+          "id": "l9_5_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "When does a weaker forecast help?",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_5_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "\\mathrm{corr}(A+B,y)=\\frac{r_A+r_B}{\\sqrt{2+2\\rho}},\\qquad \\rho=\\mathrm{corr}(A,B)$",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_5_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "Assume centred, unit-variance A, B and y. Here r is Pearson correlation with y.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 05</strong> &nbsp; Hold skill fixed and vary redundancy",
+      "speech": "Set the expression greater than point ten. Squaring both positive sides gives point zero two five six greater than point zero one times two plus twice rho. The threshold is point two eight. A forecast of each individual score is therefore incomplete evidence for choosing weights. The calculation explains a mechanism. For Numerai we must still combine the actual out-of-sample predictions, rerank them and recompute CORR.",
+      "shapes": [
+        {
+          "id": "l9_5_1_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "text": "rA = 0.10       rB = 0.06\nρ = 0.90        blend ≈ 0.082\nρ = 0.00        blend ≈ 0.113",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.94,
+            "font": "mono",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_5_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "Equal weights beat A here when ρ is below 0.28.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 06</strong> &nbsp; Start with a shared part and a correction",
+      "speech": "Think of a tree that splits on two binned signals. The partition may remain useful across market periods even when one group’s expected target changes. Lecture 5 suggested moving its leaf values or adding a residual tree. Today we ask how a model could learn, from many previous tasks, the kind of correction warranted by a small support set. Separate the support information, the shared function and the task-specific output.",
+      "shapes": [
+        {
+          "id": "l9_6_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Where can a predictor adapt?",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_6_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "\\hat y_t(x)=F(x)+g_t(x)$",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_6_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "F represents relationships shared across periods. The correction depends on the task.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 06</strong> &nbsp; Three research questions",
+      "speech": "MetaGB uses boosting for task adaptation. NPBoost explicitly combines a boosted tree component with a context-dependent neural process. DoubleAdapt is a financial forecasting method that learns how to modify data and initialise a predictive model. Comparing their assumptions is more useful than ranking results from different datasets. For each, ask which element can be reused without access to the new query labels.",
+      "shapes": [
+        {
+          "id": "l9_6_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "MetaGB\nHow to boost?",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_6_1_1",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 427,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_6_1_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 380,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "NPBoost\nWhat is shared?",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_6_1_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 427,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_6_1_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 380,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "DoubleAdapt\nWhat can change?",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_6_1_5",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "text": "The papers use different task definitions and different kinds of evidence.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 07</strong> &nbsp; Dong et al. · What should be shared? &nbsp; <a href=\"https://doi.org/10.1109/ICDM51629.2021.00020\" target=\"_blank\" rel=\"noopener noreferrer\">[59] Paper</a>",
+      "speech": "With varied few-shot tasks, a single common starting model can be useful on average but still poorly suited to particular tasks. MetaGB separates information that a base learner can share across tasks from variation captured by a series of boosted modules. Both tasks in this picture begin from the same base. The support sets contain different evidence about what needs to change.",
+      "shapes": [
+        {
+          "id": "l9_7_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "MetaGB learns a shared base and staged corrections",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_7_0_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 100,
+          "rot": 0,
+          "z": 116,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 77,
+            "label": "Shared base",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_7_0_2",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 460,
+          "y": 177,
+          "rot": 0,
+          "z": 117,
+          "props": {
+            "dx": -195,
+            "dy": 62,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_7_0_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 640,
+          "y": 177,
+          "rot": 0,
+          "z": 118,
+          "props": {
+            "dx": 195,
+            "dy": 62,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_7_0_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 60,
+          "y": 243,
+          "rot": 0,
+          "z": 119,
+          "props": {
+            "geo": "rectangle",
+            "w": 410,
+            "h": 78,
+            "label": "Task A support",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_7_0_5",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 630,
+          "y": 243,
+          "rot": 0,
+          "z": 120,
+          "props": {
+            "geo": "rectangle",
+            "w": 410,
+            "h": 78,
+            "label": "Task B support",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 07</strong> &nbsp; Why introduce more than one correction?",
+      "speech": "In gradient boosting, each new correction aims to reduce the loss remaining after earlier corrections. The two branches illustrate how a shared base can lead to different adapted predictors. Evaluate each on its own query examples. The paper concerns few-shot learning with boosted modules. We are using a conceptual diagram of their division of labour. The arithmetic on the following slide will illustrate the boosting principle with a simple regression loss.",
+      "shapes": [
+        {
+          "id": "l9_7_1_0",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 265,
+          "y": 321,
+          "rot": 0,
+          "z": 121,
+          "props": {
+            "dx": 0,
+            "dy": 40,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_7_1_1",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 835,
+          "y": 321,
+          "rot": 0,
+          "z": 122,
+          "props": {
+            "dx": 0,
+            "dy": 40,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_7_1_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 60,
+          "y": 365,
+          "rot": 0,
+          "z": 123,
+          "props": {
+            "geo": "rectangle",
+            "w": 410,
+            "h": 90,
+            "label": "Corrections for A\nStage 1 → Stage 2",
+            "labelSize": "m",
+            "color": "orange",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_7_1_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 630,
+          "y": 365,
+          "rot": 0,
+          "z": 124,
+          "props": {
+            "geo": "rectangle",
+            "w": 410,
+            "h": 90,
+            "label": "Corrections for B\nStage 1 → Stage 2",
+            "labelSize": "m",
+            "color": "orange",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_7_1_4",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 265,
+          "y": 455,
+          "rot": 0,
+          "z": 125,
+          "props": {
+            "dx": 0,
+            "dy": 35,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_7_1_5",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 835,
+          "y": 455,
+          "rot": 0,
+          "z": 126,
+          "props": {
+            "dx": 0,
+            "dy": 35,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_7_1_6",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 60,
+          "y": 495,
+          "rot": 0,
+          "z": 127,
+          "props": {
+            "geo": "rectangle",
+            "w": 410,
+            "h": 72,
+            "label": "Score queries A",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_7_1_7",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 630,
+          "y": 495,
+          "rot": 0,
+          "z": 128,
+          "props": {
+            "geo": "rectangle",
+            "w": 410,
+            "h": 72,
+            "label": "Score queries B",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_7_1_8",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 590,
+          "rot": 0,
+          "z": 129,
+          "props": {
+            "text": "Boosting specifies how to combine corrections. The modules need not be trees.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_7_1_9",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 666,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "[59] https://doi.org/10.1109/ICDM51629.2021.00020",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 08</strong> &nbsp; Find the direction in prediction space",
+      "speech": "Take one labelled support row and use a scalar output. For half squared error, differentiating with respect to the current prediction gives the prediction minus the target. A module that fits the negative gradient should therefore output the remaining residual. How much of this residual should we add? Assume each stage takes half. This teaching example illustrates the principle without specifying the architecture of MetaGB.",
+      "shapes": [
+        {
+          "id": "l9_8_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "A squared-error illustration of staged correction",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_8_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 120,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "tex": "\\ell=\\tfrac12(y-F)^2,\\quad -\\partial_F\\ell=y-F",
+            "color": "blue",
+            "scale": 1.05,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_8_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "text": "A support target of 0.70 and a base prediction of 0.50 leave a residual of 0.20.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 08</strong> &nbsp; Derive an illustrative squared-error analogue &nbsp; <a href=\"https://doi.org/10.1109/ICDM51629.2021.00020\" target=\"_blank\" rel=\"noopener noreferrer\">[59] Dong et al. · MetaGB, ICDM 2021</a>",
+      "speech": "For a single support example assume each correction can fit the remaining residual exactly. The first residual is point two, so a half-step yields point six. The next residual is point one, so the second half-step yields point six five. This is an analogy for staged correction, not the paper’s implementation. To turn it into a meta-learning experiment, specify the shared component and train it using performance after adaptation on earlier tasks. Simply continuing a booster gives an ordinary adaptation baseline.",
+      "shapes": [
+        {
+          "id": "l9_8_1_0",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "tex": "r_{ki}=y_i-F_{k-1}(x_i),\\qquad F_k=F_{k-1}+\\eta h_k$",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_8_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "text": "Stage 1 adds 0.10 to reach 0.60. Stage 2 adds 0.05 to reach 0.65.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_8_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "text": "[59] Dong et al. · MetaGB, ICDM 2021",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 09</strong> &nbsp; Nava et al. · Learn the common part across tasks &nbsp; <a href=\"https://arxiv.org/abs/2609.28122\" target=\"_blank\" rel=\"noopener noreferrer\">[58] Paper</a>",
+      "speech": "Suppose many tasks share a sharp threshold, but the size of the jump varies between tasks. A boosted tree ensemble can learn the common shape. Call this function F. In mixed-effects terminology this is the fixed effect, shared across tasks and learned from data. Evaluate it on the support examples to find residuals and on the query input to give a starting prediction.",
+      "shapes": [
+        {
+          "id": "l9_9_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "NPBoost combines trees and a neural process",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_9_0_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 350,
+          "y": 95,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "geo": "rectangle",
+            "w": 400,
+            "h": 75,
+            "label": "Shared tree ensemble F",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_9_0_2",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 450,
+          "y": 170,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "dx": -235,
+            "dy": 55,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_9_0_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 650,
+          "y": 170,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "dx": 235,
+            "dy": 55,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_9_0_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 230,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "geo": "rectangle",
+            "w": 435,
+            "h": 84,
+            "label": "Support residuals\ny − F(x)",
+            "labelSize": "m",
+            "color": "orange",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_9_0_5",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 665,
+          "y": 230,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "geo": "rectangle",
+            "w": 435,
+            "h": 84,
+            "label": "Query base F(x*)",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 09</strong> &nbsp; Use the task context to predict a correction",
+      "speech": "Recall how a neural process conditions on a set of labelled examples. Here the residuals provide evidence about task-specific variation. The neural process uses this context and the query features to predict the local departure from the common function. This is the random effect. Different support sets can therefore produce different predictions for the same query input. The preprint describes a joint boosting procedure in which the two components learn together.",
+      "shapes": [
+        {
+          "id": "l9_9_1_0",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 215,
+          "y": 314,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "dx": 0,
+            "dy": 44,
+            "bend": 0,
+            "color": "orange",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_9_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 363,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "geo": "rectangle",
+            "w": 435,
+            "h": 85,
+            "label": "Residual context + x*",
+            "labelSize": "m",
+            "color": "orange",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_9_1_2",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 435,
+          "y": 405,
+          "rot": 0,
+          "z": 111,
+          "props": {
+            "dx": 60,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_9_1_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 500,
+          "y": 363,
+          "rot": 0,
+          "z": 112,
+          "props": {
+            "geo": "rectangle",
+            "w": 385,
+            "h": 85,
+            "label": "Neural process",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_9_1_4",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 690,
+          "y": 448,
+          "rot": 0,
+          "z": 113,
+          "props": {
+            "dx": 0,
+            "dy": 46,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_9_1_5",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 990,
+          "y": 314,
+          "rot": 0,
+          "z": 114,
+          "props": {
+            "dx": 0,
+            "dy": 180,
+            "bend": 0,
+            "color": "blue",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_9_1_6",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 360,
+          "y": 498,
+          "rot": 0,
+          "z": 115,
+          "props": {
+            "geo": "rectangle",
+            "w": 720,
+            "h": 82,
+            "label": "Add correction to F(x*)",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_9_1_7",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 593,
+          "rot": 0,
+          "z": 116,
+          "props": {
+            "text": "A schematic of the predictive mean. The support set carries task information.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_9_1_8",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 666,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "[58] https://arxiv.org/abs/2609.28122",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 10</strong> &nbsp; Separate the common function from task variation",
+      "speech": "The preprint reports gains over a standard neural process on tabular tasks where the shared response is irregular. That comparison asks whether a tree-based shared component helps. On Numerai a different question matters. Are the most recent released residuals still informative at the next forecast date? A market change during the label delay could make the correction stale.",
+      "shapes": [
+        {
+          "id": "l9_10_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "How would we test residual adaptation on Numerai?",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_10_0_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Tree ensemble F\nShared fixed effects",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_10_0_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 110,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Neural process g\nTask-specific random effects",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_10_0_3",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "text": "A fixed effect is shared across tasks. Its parameters are learned during training.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 10</strong> &nbsp; Condition on residual evidence &nbsp; <a href=\"https://arxiv.org/abs/2609.28122\" target=\"_blank\" rel=\"noopener noreferrer\">[58] Nava et al. · NPBoost, 2026 preprint</a>",
+      "speech": "The equation illustrates the decomposition of the predictive mean. The neural process learns a residual structure conditional on task context, while boosting estimates common patterns. The preprint reports gains over a standard neural process on tabular problems with irregular shared structure. This is not evidence of a Numerai gain. In particular, the support and query observations in a temporal task may be separated by a long feedback delay.",
+      "shapes": [
+        {
+          "id": "l9_10_1_0",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "tex": "C_t=\\{(x_i,y_i-F(x_i))\\}_{i\\in S_t},\\quad \\hat y_t(x)=F(x)+g_\\theta(x,C_t)$",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_10_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "Schematic predictive mean. Only labelled support rows form the residual context.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_10_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "text": "[58] Nava et al. · NPBoost, 2026 preprint",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 11</strong> &nbsp; Use two stocks in different leaves",
+      "speech": "Suppose the model sees historical evidence that it has overpredicted one group and underpredicted another. These toy corrections reverse the ordering of U and V. A common increase of point zero two to every score would leave all ranks unchanged, even if it corrected the overall mean. This is why an improvement in regression error need not improve a stock-ranking forecast.",
+      "shapes": [
+        {
+          "id": "l9_11_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "When would a residual correction change rank?",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_11_0_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "Stock      Shared F      Correction      Total\nU            0.54          −0.04          0.50\nV            0.51          +0.02          0.53",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.94,
+            "font": "mono",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_11_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 280,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "The initial gap is 0.03. The relative correction is 0.06 in favour of V.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 11</strong> &nbsp; Test whether the context matters",
+      "speech": "Compare an uncorrected predictor with a predictor receiving a task-specific support set. Then use a context taken from an earlier eligible block, matching the number of rows. If the gain survives replacing the context, a generic calibration effect may explain it. If the correction helps only with the relevant context, that supports a role for adaptation. These are suggested controls for a temporal extension, separate from the paper’s benchmarks.",
+      "shapes": [
+        {
+          "id": "l9_11_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Same shared F\nNo correction",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_11_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 380,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Same shared F\nRecent labelled context",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_11_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "A further control uses an equally large, older context.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 12</strong> &nbsp; Zhao et al. · Adapt the training examples and the starting model &nbsp; <a href=\"https://arxiv.org/abs/2306.09862\" target=\"_blank\" rel=\"noopener noreferrer\">[63] Paper</a>",
+      "speech": "A historical stock example and a future stock can occupy different feature distributions. DoubleAdapt learns feature and label transformations so that recent training data and the incoming forecast are more compatible. The model adapter supplies the predictor’s initial parameters. Train this predictor on the transformed labelled block. The result is a local predictor for the next block.",
+      "shapes": [
+        {
+          "id": "l9_12_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "DoubleAdapt learns two coupled adaptations",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_12_0_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 105,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Released support\nfeatures and labels",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_12_0_2",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 152,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_12_0_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 105,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Transform inputs G\nand labels H",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_12_0_4",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 152,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_12_0_5",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 105,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Update predictor\nfrom learned start",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 12</strong> &nbsp; Return the prediction to its original scale",
+      "speech": "At prediction time we have the new features alone. Apply the feature transformation and use the updated predictor. Its output belongs to the transformed label space. Use the inverse label mapping to obtain a forecast in the original units. When the query label is eventually released, its error can teach both the transformations and the initialisation through the historical update.",
+      "shapes": [
+        {
+          "id": "l9_12_1_0",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 930,
+          "y": 199,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "dx": -365,
+            "dy": 143,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_12_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 346,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Query features\nApply G",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_12_1_2",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 340,
+          "y": 393,
+          "rot": 0,
+          "z": 111,
+          "props": {
+            "dx": 36,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_12_1_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 346,
+          "rot": 0,
+          "z": 112,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Local prediction",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_12_1_4",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 720,
+          "y": 393,
+          "rot": 0,
+          "z": 113,
+          "props": {
+            "dx": 36,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_12_1_5",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 346,
+          "rot": 0,
+          "z": 114,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Undo H\nOriginal target scale",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_12_1_6",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 495,
+          "rot": 0,
+          "z": 115,
+          "props": {
+            "tex": "\\hat y=H^{-1}(f_{w_t}(G(x_*)))",
+            "color": "blue",
+            "scale": 1.05,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_12_1_7",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 585,
+          "rot": 0,
+          "z": 116,
+          "props": {
+            "text": "The query target is needed only for the later evaluation.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_12_1_8",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 666,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "[63] https://arxiv.org/abs/2306.09862",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 13</strong> &nbsp; A simple affine example",
+      "speech": "For an illustrative label adapter, multiply a target by two and add point one. Suppose the adapted model predicts one point two. Subtract point one and divide by two to obtain point five five. If the later outcome is point six, the error in the original units is minus point zero five. A common increasing affine map preserves ranks. The potential benefit for ranking comes from changes in the training and prediction process. The actual adapters can depend on the example.",
+      "shapes": [
+        {
+          "id": "l9_13_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Why invert a label transformation?",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_13_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 125,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "tex": "H(y)=2y+0.10,\\quad \\tilde y=1.20,\\quad H^{-1}(1.20)=0.55",
+            "color": "blue",
+            "scale": 1.05,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_13_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "text": "A transformed prediction of 1.20 corresponds to 0.55 on the original scale.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 13</strong> &nbsp; Compare with the weighting rule from L8 &nbsp; <a href=\"https://arxiv.org/abs/2306.09862\" target=\"_blank\" rel=\"noopener noreferrer\">[63] Zhao et al. · DoubleAdapt, KDD 2023</a>",
+      "speech": "For an ablation, hold the model update fixed and remove the data transformation. Then retain the transformation but replace the learned initialisation with a conventional update. The method assumes a trainable predictor through which the inner update can be handled. A direct substitution of greedy tree construction would require a new treatment of the discrete optimisation. The original application provides a financial example of meta-learning, separate from the tree proposals.",
+      "shapes": [
+        {
+          "id": "l9_13_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "DDG-DA\nChange sampling probabilities",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_13_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 380,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "DoubleAdapt\nLearn transformations and initialisation",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_13_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "text": "Which part of an observed improvement comes from each adapter?",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_13_1_3",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 111,
+          "props": {
+            "text": "[63] Zhao et al. · DoubleAdapt, KDD 2023",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 14</strong> &nbsp; Layer 1 · Keep forecasts made beyond each training window &nbsp; <a href=\"https://arxiv.org/abs/2303.07925\" target=\"_blank\" rel=\"noopener noreferrer\">[31] Paper</a>",
+      "speech": "Every arrow in this diagram points from a model fitted on the past towards forecasts on later rows. The component models may use different lookbacks and retraining frequencies. For a row at date d, both stored predictions must have been produced without using its label. An embargo leaves time between the training window and the prediction period.",
+      "shapes": [
+        {
+          "id": "l9_14_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Wong and Barahona stack forecasts across time",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_14_0_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "geo": "rectangle",
+            "w": 315,
+            "h": 85,
+            "label": "Long history",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_14_0_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 230,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "geo": "rectangle",
+            "w": 315,
+            "h": 85,
+            "label": "Short history",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_14_0_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 315,
+          "y": 152,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "dx": 62,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_14_0_4",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 315,
+          "y": 272,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "dx": 62,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_14_0_5",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 110,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "geo": "rectangle",
+            "w": 310,
+            "h": 85,
+            "label": "XGBoost A",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_14_0_6",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 230,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "geo": "rectangle",
+            "w": 310,
+            "h": 85,
+            "label": "XGBoost B",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_14_0_7",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 690,
+          "y": 152,
+          "rot": 0,
+          "z": 111,
+          "props": {
+            "dx": 65,
+            "dy": 37,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_14_0_8",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 690,
+          "y": 272,
+          "rot": 0,
+          "z": 112,
+          "props": {
+            "dx": 65,
+            "dy": -37,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_14_0_9",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 162,
+          "rot": 0,
+          "z": 113,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 100,
+            "label": "Aligned forecasts\non later dates",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 14</strong> &nbsp; Layer 2 · Fit only after those outcomes mature",
+      "speech": "Now treat the stored forecasts as columns of another table. In the general framework the original features can accompany those columns. A later learner fits the realised targets, or we can simply average the columns. When forecasting again, supply the corresponding predictions for the new rows. This hierarchy learns how to combine earlier predictions. Within a single boosted model each additional tree instead fits a gradient of the current loss.",
+      "shapes": [
+        {
+          "id": "l9_14_1_0",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 935,
+          "y": 262,
+          "rot": 0,
+          "z": 114,
+          "props": {
+            "dx": 0,
+            "dy": 129,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_14_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 395,
+          "rot": 0,
+          "z": 115,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 85,
+            "label": "Join released labels",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_14_1_2",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 760,
+          "y": 437,
+          "rot": 0,
+          "z": 116,
+          "props": {
+            "dx": -36,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_14_1_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 395,
+          "rot": 0,
+          "z": 117,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 85,
+            "label": "Fit combination rule",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_14_1_4",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 380,
+          "y": 437,
+          "rot": 0,
+          "z": 118,
+          "props": {
+            "dx": -36,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_14_1_5",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 395,
+          "rot": 0,
+          "z": 119,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 85,
+            "label": "Later forecast",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_14_1_6",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 553,
+          "rot": 0,
+          "z": 120,
+          "props": {
+            "text": "Read the lower row from right to left. Each layer has its own time cutoff.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_14_1_7",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 666,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "[31] https://arxiv.org/abs/2303.07925",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 15</strong> &nbsp; Inspect the Numerai experiment in Algorithm 4",
+      "speech": "Wong and Barahona vary the fraction of history used by the XGBoost models. They scale the boosting rounds and learning rate together, keeping their product at fifty. Retraining frequency also varies. Each model produces forecasts beyond its own training period. A second layer can average these forecasts or fit an elastic net, a linear combination with penalties on both absolute and squared coefficients. Its fitting window uses earlier predictions with a separate embargo. Which comparison isolates the effect of learning the combination?",
+      "shapes": [
+        {
+          "id": "l9_15_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Did learning the blend beat simple averaging?",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_15_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "r\\in\\{1,0.875,0.75,0.625,0.5\\},\\quad B_r=5000r,\\quad \\eta_r=0.01/r$",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_15_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "At r = 0.5 the learner uses half the history, 2,500 rounds and a step size of 0.02.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 15</strong> &nbsp; Read Figure 9 by market period &nbsp; <a href=\"https://arxiv.org/abs/2303.07925\" target=\"_blank\" rel=\"noopener noreferrer\">[31] Wong and Barahona · Algorithm 4 and Figure 9</a>",
+      "speech": "For this experiment the equal-weight ensemble improved mean correlation relative to the benchmark overall. The authors report improvement in the bull period but not the bear period. The elastic net did not significantly improve risk metrics against the benchmark. This does not establish universal superiority of either combination. Since training length, learning rate and retraining frequency varied together, we also cannot attribute the difference to window length alone. Keep the same component forecast archive when comparing weighting rules.",
+      "shapes": [
+        {
+          "id": "l9_15_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Equal weights\nHigher overall mean Corr",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_15_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 380,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Elastic net\nNo clear risk improvement",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_15_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "The advantage over the benchmark varied across market periods.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_15_1_3",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "text": "[31] Wong and Barahona · Algorithm 4 and Figure 9",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 16</strong> &nbsp; A toy calendar with a two-date release delay",
+      "speech": "Each line is shorthand for a full stock cross-section. Suppose the first model was available by date five and B first issued forecasts at six. A target arrives before the decision two dates later. We are about to forecast date eight and a stacker needs two real out-of-sample predictions and a target. Look at the eligibility of each line before revealing the answer.",
+      "shapes": [
+        {
+          "id": "l9_16_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Construct a stacking dataset without leakage",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_16_0_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "Issued   A forecast   B forecast   Target released\n  5          yes          —             7\n  6          yes         yes            8\n  7          yes         yes            9",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.94,
+            "font": "mono",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_16_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 280,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "At cutoff 8, which rows can train a stacker requiring both models?",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 16</strong> &nbsp; Check availability of both inputs and labels",
+      "speech": "Only date six qualifies. In a realistic implementation one date is generally too little evidence to estimate a reliable rule. Until enough complete history is available, use a prespecified fallback. An archive reconstructed by replaying training at each past cutoff is also valid if it reproduces the original information constraints. Backfilling date five with B trained on later labels would contaminate the second layer.",
+      "shapes": [
+        {
+          "id": "l9_16_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Date 5 lacks B\nDate 7 lacks the target",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_16_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 380,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Date 6 is complete\nBoth forecasts and target exist",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_16_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "A model fitted today cannot supply yesterday’s out-of-sample predictions.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 17</strong> &nbsp; What is shared and what is local?",
+      "speech": "Each p sub t k is a full prediction vector on the same universe, transformed to a comparable scale. The context c can contain released scores, disagreement on current unlabelled stocks and the ages of the models. A softmax gives non-negative weights summing to one. This constraint is a modelling choice. With two predictors, the rule simply decides the fraction placed on the first. The same learned parameters generate different blends at different dates.",
+      "shapes": [
+        {
+          "id": "l9_17_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Learn a rule for ensemble weights",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_17_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "a_t=\\mathrm{softmax}(g_\\phi(c_t)),\\qquad p_t=\\sum_{k=1}^K a_{tk}p_{tk}$",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_17_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "The shared rule has parameters ϕ. Each date has its own weights aₜ.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 17</strong> &nbsp; Train on completed historical episodes",
+      "speech": "A fixed stacker learns global coefficients. To claim a benefit from conditional weighting compare against those fixed fitted weights as well as a simple average. If using gradients, choose a differentiable surrogate such as a smoothed correlation loss. If using candidate evaluation, the exact scoring routine can be called on completed historical episodes. Compare the resulting rule on later periods whose scores played no role in its selection.",
+      "shapes": [
+        {
+          "id": "l9_17_1_0",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "tex": "\\phi^*=\\arg\\min_\\phi\\frac1T\\sum_t\\ell\\left(y_t,\\sum_k a_{tk}(\\phi)p_{tk}\\right)$",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_17_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "Compare with equal weights, fixed fitted weights and a recency rule.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 18</strong> &nbsp; Amazon Science · Transfer across time series",
+      "speech": "A time-series foundation model learns regularities across many training series. At a new forecast origin it conditions on the supplied history and predicts distributions for future values. A median is a point forecast. The gap between lower and upper quantiles describes uncertainty. Chronos-3 supports multiple related series, covariates and optional natural-language context. Any extra information used here would need to have been available at the forecast origin.",
+      "shapes": [
+        {
+          "id": "l9_18_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Chronos-3 forecasts a sequence from context",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_18_0_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 67,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "CSE618 Meta-learning   ·   Lecture 9   ·   11 February 2027   ·   Prof. Gautam Shroff",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.91,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_18_0_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 155,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Past values of one\nor several series",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_18_0_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 202,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_18_0_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 155,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Pretrained time-series\nmodel",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_18_0_5",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 202,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_18_0_6",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 155,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Future quantiles\nby horizon",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_18_0_7",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 280,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "text": "The context contains ordered observations. The output spans several future steps.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 18</strong> &nbsp; Use the forecasts in a separate decision rule &nbsp; <a href=\"https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language\" target=\"_blank\" rel=\"noopener noreferrer\">[55] https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language</a>",
+      "speech": "The object being forecast here is the performance of a model over successive dates. Each observation is a score for a whole cross-section. The time-series model does not choose a portfolio or an ensemble for us. We specify a rule to turn its outputs into weights and compare the resulting blend against simpler baselines. The first practical decision is how many future steps to ask it for.",
+      "shapes": [
+        {
+          "id": "l9_18_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 405,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Released model scores",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_18_1_1",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 452,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_18_1_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 405,
+          "rot": 0,
+          "z": 111,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Forecast each\nmodel’s future skill",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_18_1_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 452,
+          "rot": 0,
+          "z": 112,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_18_1_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 405,
+          "rot": 0,
+          "z": 113,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Convert forecasts\nto blend weights",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_18_1_5",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 114,
+          "props": {
+            "text": "The final allocation rule is our proposed Numerai application.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_18_1_6",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 115,
+          "props": {
+            "text": "[55] https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 19</strong> &nbsp; The series consists of realised forecast scores",
+      "speech": "There are two distinct forecasting problems. A tabular model ranks the current stocks. A time-series model can instead forecast the future quality of that tabular model. Build one series per pipeline from archived forecasts and released targets. A score is indexed by the date the forecast was issued, while its availability is determined by the target release. In the example, forecasting the score for day 100 from day 78 requires a 22-step forecast on a daily grid.",
+      "shapes": [
+        {
+          "id": "l9_19_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Which forecast horizon matches the label delay?",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_19_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "C_{k,d}=\\mathrm{CORR}(p_{k,d},y_d),\\qquad d^*(t)=\\max\\{d:a(d)\\le t\\}$",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_19_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "At date 100 the newest scored date is 78 in our L8 example.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 19</strong> &nbsp; Compare forecasts at the correct horizon &nbsp; <a href=\"https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language\" target=\"_blank\" rel=\"noopener noreferrer\">[55] Amazon Science · Chronos-3</a>",
+      "speech": "Use a smoothed mean of released scores as a baseline at the same forecast origin. Compare it with a forecast at the required horizon from the pretrained model. On a weekly grid count the actual steps between score dates. On an irregular grid align the series before interpreting a step. Check both the forecast errors and the scores of the resulting blend. The latter is the objective of the allocation experiment.",
+      "shapes": [
+        {
+          "id": "l9_19_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Equal weights",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_19_1_1",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 427,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_19_1_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 380,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Smoothed past skill",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_19_1_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 427,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_19_1_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 380,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Chronos-3 forecast",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_19_1_5",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "text": "Forecasting one step from day 78 estimates day 79, not day 100.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_19_1_6",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "text": "[55] Amazon Science · Chronos-3",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 20</strong> &nbsp; Turn a skill forecast into a weight",
+      "speech": "Softmax on two scores reduces to the logistic expression. Its temperature has the same scale as the predicted score gap. If tau is very small, a noisy difference can allocate almost everything to one model. A large temperature moves the allocation towards half. Estimate the temperature using earlier validation dates. These predictions are illustrative and should not be confused with measured out-of-sample performance.",
+      "shapes": [
+        {
+          "id": "l9_20_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "How much should a small advantage matter?",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_20_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "a_A=\\frac{1}{1+\\exp[-(\\hat C_A-\\hat C_B)/\\tau]},\\qquad a_B=1-a_A$",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_20_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "Suppose forecast CORRs are 0.024 and 0.020. The gap is 0.004.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 20</strong> &nbsp; Vary only the temperature",
+      "speech": "At a temperature of point zero zero four the exponent uses a ratio of one. The logistic function gives approximately point seven three one. The forecast gap is unchanged across all three rows. The decision depends strongly on the rule we choose. The rule ignores redundancy between models. Recall the Pearson calculation. A useful forecast of individual skill may produce a poor allocation, so test the final allocation itself.",
+      "shapes": [
+        {
+          "id": "l9_20_1_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "text": "Temperature     Weight A      Weight B\n  0.020           0.550         0.450\n  0.004           0.731         0.269\n  0.001           0.982         0.018",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.94,
+            "font": "mono",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_20_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "Would a 0.004 forecast gap justify discarding almost all of B?",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 21</strong> &nbsp; Remove a chosen linear component",
+      "speech": "Work on one date. Each row is a stock and each column of F is an exposure to be controlled. Project the centred prediction vector onto their column space by least squares. The fitted vector is the component explained by those features. Subtracting all of it yields orthogonality to the columns on this scale. Partial neutralisation removes a fraction. For numerical work use a least-squares solver, especially with correlated features.",
+      "shapes": [
+        {
+          "id": "l9_21_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Feature neutralisation changes the forecast",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_21_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "P_F=F(F^\\top F)^{-1}F^\\top,\\qquad p_\\perp=p-\\lambda P_Fp$",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_21_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "Use centred columns and full column rank here. In general use the pseudoinverse.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 21</strong> &nbsp; Calculate a three-stock example",
+      "speech": "The fitted component is minus one point five, zero, one point five. Subtract it to obtain the residual. Orthogonality is a linear condition. Reranking or transforming the residual can reintroduce exposure and linear neutralisation cannot remove every nonlinear dependence. A feature can carry both a useful signal and unwanted exposure. Select the feature set and proportion on earlier dates and measure the resulting score.",
+      "shapes": [
+        {
+          "id": "l9_21_1_0",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "tex": "f=(-1,0,1)^\\top,\\ p=(-2,1,1)^\\top,\\quad f^\\top p/f^\\top f=3/2$",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_21_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "At λ = 1 the residual is (−0.5, 1, −0.5). Its dot product with f is zero.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 22</strong> &nbsp; Which part of a prediction is already present?",
+      "speech": "Use aligned stocks and a nonconstant reference. The classic contribution calculation removes the direction of the meta-model from the transformed prediction and takes the mean product with the centred target. This differs from the powered correlation used for standalone CORR. The residual is not divided by its standard deviation in this expression. Its magnitude therefore matters. Replacing the reference with a benchmark changes the question being asked.",
+      "shapes": [
+        {
+          "id": "l9_22_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Contribution depends on a reference",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_22_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "p_{\\perp m}=p-m\\frac{m^\\top p}{m^\\top m},\\qquad \\mathrm{MMC}=\\frac{1}{n}p_{\\perp m}^{\\top}(y-\\bar y\\mathbf1)$",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_22_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "For classic MMC, p and m are rank-Gaussianised prediction and meta-model vectors.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 22</strong> &nbsp; What if your ordering copies the reference? &nbsp; <a href=\"https://docs.numer.ai/numerai-tournament/scoring/meta-model-contribution-mmc\" target=\"_blank\" rel=\"noopener noreferrer\">Numerai · Meta Model Contribution</a>",
+      "speech": "If the two rank vectors agree, their Gaussian transforms agree and the projection removes everything. A different model can supply a useful residual even with weaker standalone correlation. Orthogonality alone gives no guarantee about the sign of the covariance with the target. If the true historical reference is unavailable, a local comparison with your own ensemble is a diagnostic and must be labelled as such.",
+      "shapes": [
+        {
+          "id": "l9_22_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Identical ranks\nResidual = 0",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_22_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 380,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Different ranks\nResidual may help or hurt",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_22_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "A high standalone CORR can coexist with zero contribution.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_22_1_3",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "text": "Numerai · Meta Model Contribution",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 23</strong> &nbsp; Choose the question before choosing the metric",
+      "speech": "The ranking and contribution questions serve different purposes. For the course keep the requested per-date CORR series even if you decide to report other diagnostics. Always identify the target, dataset version, neutralisation procedure and reference. A statistic computed against your own baseline can be valuable, but it is not the official tournament contribution score.",
+      "shapes": [
+        {
+          "id": "l9_23_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Separate course evaluation from tournament scoring",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_23_0_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "CORR\nHow good is the ranking?",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_23_0_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 110,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "MMC or BMC\nWhat does it add to a reference?",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_23_0_3",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "text": "Assignment 1 asks for per-date CORR and performance across time blocks.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 23</strong> &nbsp; Check the scoring configuration for the round &nbsp; <a href=\"https://docs.numer.ai/numerai-tournament/scoring/\" target=\"_blank\" rel=\"noopener noreferrer\">Numerai Classic · Scoring definitions by round</a>",
+      "speech": "Lecture 2 introduced neutral scores. Numerai has changed which metrics count towards payouts across rounds. Use the official definitions and the appropriate scoring code for the round you study. A custom projection against a few features does not reproduce the tournament’s neutralisation pipeline. Preserve the raw prediction vectors so you can recompute scores consistently if the comparison changes.",
+      "shapes": [
+        {
+          "id": "l9_23_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "NCORR\nNeutral correlation",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_23_1_1",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 427,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_23_1_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 380,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "NMMC\nMeta-model reference",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_23_1_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 427,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_23_1_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 380,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "NBMC\nBenchmark reference",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_23_1_5",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "text": "Neutral scores require the specified neutraliser and reference data.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_23_1_6",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 111,
+          "props": {
+            "text": "Numerai Classic · Scoring definitions by round",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 24</strong> &nbsp; Inspect the paired differences",
+      "speech": "Recall Cawley and Talbot’s selection argument from Lecture 8. Freeze the chosen rule before opening the evaluation block. Start with scores for the same dates. The baseline mean is point zero two and the adaptive mean is point zero two one. The middle block is a material failure, even though the average is positive. Look for a change in the availability of feedback, a deterioration of one snapshot or overly concentrated weights. These are possible explanations to investigate, not conclusions established by the table.",
+      "shapes": [
+        {
+          "id": "l9_24_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "A final check before the assignment is due",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_24_0_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "Period       Baseline     Adaptive     Difference\nEarly          0.021        0.026       +0.005\nMiddle         0.019        0.012       −0.007\nLate           0.020        0.025       +0.005",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.94,
+            "font": "mono",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_24_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 280,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "Three equal-length toy blocks. The average gain is 0.001.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 24</strong> &nbsp; What claim can the evidence support? &nbsp; <a href=\"https://jmlr.org/papers/v11/cawley10a.html\" target=\"_blank\" rel=\"noopener noreferrer\">[12] Cawley and Talbot · Selection bias</a>",
+      "speech": "If a learned solution beats a frozen model but ties ordinary rolling retraining, the data support the value of updating. They leave the additional benefit of meta-learning unresolved. If the middle block inspires a redesign, evaluate that redesign on fresh later dates. For Quiz 3 be ready to explain what transferred, what was known at the decision cutoff and what comparison would change your interpretation. The assignment remains open-ended.",
+      "shapes": [
+        {
+          "id": "l9_24_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Remove the learned component\nKeep the update budget",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_24_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 380,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Preserve the time order\nInspect the failed block",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_24_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "Assignment 1 and Quiz 3 are on 18 February 2027.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_24_1_3",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "text": "[12] Cawley and Talbot · Selection bias",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 25</strong> &nbsp; Trace the learned object",
+      "speech": "A DDG-DA style procedure learns a distribution over rows. NPBoost learns a common tree function and a context-sensitive residual. An ensemble policy learns a mapping from observable evidence to model weights. All can be evaluated at the same historical cutoffs. Their internal training objectives differ, so the experiment must compare their actual forecasts on common future dates.",
+      "shapes": [
+        {
+          "id": "l9_25_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "From adapting a predictor to searching for one",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_25_0_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Training data\nWhich rows?",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_25_0_2",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 157,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_25_0_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 110,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Predictor\nWhich correction?",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_25_0_4",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 157,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l9_25_0_5",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 110,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Ensemble\nWhich weights?",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l9_25_0_6",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "text": "Each choice can be evaluated on completed historical tasks.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 25</strong> &nbsp; What changes in Lecture 10?",
+      "speech": "We have so far chosen the adaptation mechanism ourselves. The next step is to search over these design choices. The validation dates then become feedback for the search procedure. The stronger that procedure becomes, the more opportunities it has to exploit chance patterns in those dates. Keep an independent temporal evaluation for the whole search procedure. This connects the evaluation discipline of Lectures 8 and 9 to AutoML.",
+      "shapes": [
+        {
+          "id": "l9_25_1_0",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "tex": "\\text{candidate pipeline}\\ \\longrightarrow\\ \\text{historical evaluation}\\ \\longrightarrow\\ \\text{next candidate}$",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l9_25_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "text": "How should we spend a fixed budget of pipeline evaluations?",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 9 / 26</strong> &nbsp; Read the original methods",
+      "speech": "Read MetaGB for the shared and task-specific decomposition, and NPBoost for a tree-based shared component. In DoubleAdapt identify the two adapters. For the direct Numerai case, trace which earlier forecasts are available to each successive layer in Wong and Barahona.",
+      "shapes": [
+        {
+          "id": "l9_26_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Readings and resources for Lecture 9",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_26_0_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 85,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "[59] Dong et al. · MetaGB",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_26_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 119,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "https://doi.org/10.1109/ICDM51629.2021.00020",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.77,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_26_0_3",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 168,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "text": "[58] Nava et al. · NPBoost, preprint",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_26_0_4",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 202,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "https://arxiv.org/abs/2609.28122",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.77,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_26_0_5",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 251,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "[63] Zhao et al. · DoubleAdapt",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_26_0_6",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 285,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "text": "https://arxiv.org/abs/2306.09862",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.77,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_26_0_7",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 334,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "text": "[31] Wong and Barahona · Deep incremental learning, Algorithm 1 and §7",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_26_0_8",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 368,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "text": "https://arxiv.org/abs/2303.07925",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.77,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 9 / 26</strong> &nbsp; Connect the readings to the experiment",
+      "speech": "Use the official scoring documentation to check the transformations for each metric. The Chronos release motivates a possible forecasting tool. Its usefulness for predicting Numerai model skill must be evaluated separately.",
+      "shapes": [
+        {
+          "id": "l9_26_1_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 417,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "text": "[55] Amazon Science · Introducing Chronos-3",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_26_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 451,
+          "rot": 0,
+          "z": 111,
+          "props": {
+            "text": "https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.77,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_26_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 500,
+          "rot": 0,
+          "z": 112,
+          "props": {
+            "text": "Numerai · CORR",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_26_1_3",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 534,
+          "rot": 0,
+          "z": 113,
+          "props": {
+            "text": "https://docs.numer.ai/numerai-tournament/scoring/correlation-corr",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.77,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_26_1_4",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 583,
+          "rot": 0,
+          "z": 114,
+          "props": {
+            "text": "Numerai · Meta Model Contribution",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_26_1_5",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 617,
+          "rot": 0,
+          "z": 115,
+          "props": {
+            "text": "https://docs.numer.ai/numerai-tournament/scoring/meta-model-contribution-mmc",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.77,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_26_1_6",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 666,
+          "rot": 0,
+          "z": 116,
+          "props": {
+            "text": "Numerai · Current and historical scoring rules",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l9_26_1_7",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 700,
+          "rot": 0,
+          "z": 117,
+          "props": {
+            "text": "https://docs.numer.ai/numerai-tournament/scoring/",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.77,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ]
+]

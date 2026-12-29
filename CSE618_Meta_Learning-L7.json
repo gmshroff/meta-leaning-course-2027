@@ -1,0 +1,3908 @@
+[
+  [
+    {
+      "text": "<strong>Lecture 7 / 01</strong> &nbsp; Can we learn from a question before seeing its answer?",
+      "speech": "In Lecture 6 the learner used context to specialise its predictions. Imagine receiving the features for every stock on a new date. Even with no outcomes, the cross-section might reveal that a feature has moved outside its familiar range. It might also conceal a reversal of the relationship between that feature and returns. Which changes could we reasonably make before committing our forecasts?",
+      "shapes": [
+        {
+          "id": "l7_1_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Test-time adaptation and learning the loss",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_1_0_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 67,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "CSE618 Meta-learning   ·   Lecture 7   ·   4 February 2027   ·   Prof. Gautam Shroff",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.91,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_1_0_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 155,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Past dates\nKnown outcomes",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_1_0_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 202,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_1_0_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 155,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Today’s stocks\nFeatures only",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_1_0_5",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 202,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_1_0_6",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 155,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Today’s forecast\nRank the stocks",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_1_0_7",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 280,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "text": "What can today’s other stocks tell us about one stock?",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 01</strong> &nbsp; Where does the update rule come from?",
+      "speech": "We will first study how a classifier can use its own uncertainty. We will ask why a more confident classifier might fail, and how tabular predictions can be adjusted even when the predictor is a black box. We will then examine what happened when we applied TENT to a Numerai MLP ensemble. Finally we return to MAML and ask whether earlier tasks can teach us which loss to use on unlabelled inputs.",
+      "shapes": [
+        {
+          "id": "l7_1_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 405,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "TENT and SAR\nChoose a loss in advance",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_1_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 405,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Self-Critique and Adapt\nLearn a loss from past tasks",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_1_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 111,
+          "props": {
+            "text": "AdapTable offers another option. Adjust the predictions of a fixed model.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 02</strong> &nbsp; Recall the support and query split",
+      "speech": "For an ordinary few-shot classifier, a support set contains labelled examples of the new classes. The query images arrive together without their labels. In the inductive setting we use the fitted rule separately on each image. In the transductive setting the rest of the query batch may influence the answer for one image. This assumes that the whole batch is genuinely available when the prediction is made.",
+      "shapes": [
+        {
+          "id": "l7_2_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "One episode, two uses of the query set",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_2_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "S=\\{(x_i,y_i)\\},\\qquad Q=(X_Q,Y_Q),\\qquad w_S=A_\\phi(S)",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_2_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "At prediction time the learner can see S and X_Q. The evaluator holds Y_Q.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 02</strong> &nbsp; Test whether the batch matters",
+      "speech": "If the answer changes, the prediction depends on the other test inputs. Batch normalisation using the current batch is already one way that can happen, even before a gradient update. A future batch is a different matter. For a chronological task, tomorrow’s features cannot be added to today’s batch. Later we will use the distinction between a stock cross-section and successive trading dates.",
+      "shapes": [
+        {
+          "id": "l7_2_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Inductive\nPredict x using the support",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_2_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 380,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Transductive\nAlso use the other query inputs",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_2_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "Keep x and S fixed. Could replacing the other queries change the answer?",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 03</strong> &nbsp; Wang et al. · Begin with a trained classifier &nbsp; <a href=\"https://openreview.net/pdf?id=uXl3bZLkr3c\" target=\"_blank\" rel=\"noopener noreferrer\">Paper [10]</a>",
+      "speech": "In fully test-time adaptation the source training data are unavailable. We have the trained model and a stream of unlabelled target batches. In the batch-normalised version of Tent, estimate activation means and variances from the current batch. Keep most network weights frozen. The scale gamma and shift beta of the normalisation layers are the parameters we will update.",
+      "shapes": [
+        {
+          "id": "l7_3_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Tent adapts by reducing prediction entropy",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_3_0_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 100,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Unlabelled batch",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_3_0_2",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 147,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_3_0_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 100,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Estimate batch\nmean and variance",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_3_0_4",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 147,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_3_0_5",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 100,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Class probabilities",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 03</strong> &nbsp; Measure uncertainty within each prediction",
+      "speech": "Compute the entropy over classes for each example and average over the batch. A concentrated probability vector has low entropy. This differs from computing the entropy of the average class probabilities. A batch of confident predictions can contain many different classes. The objective also permits everybody to be assigned to one class, so low entropy alone cannot certify accuracy.",
+      "shapes": [
+        {
+          "id": "l7_3_1_0",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 111,
+          "props": {
+            "tex": "H_B=-\\frac1{|B|}\\sum_{x\\in B}\\sum_c p_c(x)\\log p_c(x)",
+            "color": "blue",
+            "scale": 1.05,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_3_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 345,
+          "rot": 0,
+          "z": 112,
+          "props": {
+            "text": "The objective is fixed in advance. No labelled support set is required.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 03</strong> &nbsp; Update the affine parameters",
+      "speech": "Differentiate the entropy with respect to the normalisation scales and shifts. The paper’s online procedure first emits predictions for the current batch. The parameter update affects the next batch unless we run a second forward pass. Current batch statistics already influence the first pass. This timing distinction matters when comparing adaptation methods.",
+      "shapes": [
+        {
+          "id": "l7_3_2_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 455,
+          "rot": 0,
+          "z": 113,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Batch entropy",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_3_2_1",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 502,
+          "rot": 0,
+          "z": 114,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_3_2_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 455,
+          "rot": 0,
+          "z": 115,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Update γ and β",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_3_2_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 502,
+          "rot": 0,
+          "z": 116,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_3_2_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 455,
+          "rot": 0,
+          "z": 117,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Next batch or\nrepeat forward pass",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_3_2_5",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 575,
+          "rot": 0,
+          "z": 118,
+          "props": {
+            "text": "Keep the timing of the forecast explicit.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_3_2_6",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "[10] https://openreview.net/pdf?id=uXl3bZLkr3c",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 04</strong> &nbsp; Inspect one normalised channel",
+      "speech": "Imagine one channel feeding directly into a binary logit. Batch statistics correct an overall change in brightness or contrast in this simplified model. After that correction a learned scale and shift control the logit. For an individual example the derivative with respect to beta equals the logit derivative. The derivative with respect to gamma multiplies it by the normalised activation. The actual update averages contributions across the batch.",
+      "shapes": [
+        {
+          "id": "l7_4_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Why can a Tent update change the decision?",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_4_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "\\hat h=(h-\\mu_B)/\\sqrt{v_B+\\epsilon},\\qquad z=\\gamma\\hat h+\\beta",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_4_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "A change in β shifts all examples. A change in γ depends on the activation.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 04</strong> &nbsp; Compare against statistics alone &nbsp; <a href=\"https://openreview.net/pdf?id=uXl3bZLkr3c\" target=\"_blank\" rel=\"noopener noreferrer\">[10] https://openreview.net/pdf?id=uXl3bZLkr3c</a>",
+      "speech": "Suppose a source model improves when we recompute its normalisation statistics. How much further does learning the affine parameters help? Run the same ordered batches through each baseline starting from identical checkpoints. Keep the batch size, reset policy and number of passes fixed. A batch of very similar examples can supply poor estimates. Report sensitivity to batch composition as well as the average score.",
+      "shapes": [
+        {
+          "id": "l7_4_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Control\nRecompute batch moments",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_4_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 380,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Tent\nAlso adapt scale and shift",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_4_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "A frozen-source baseline alone cannot isolate the entropy step.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_4_1_3",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "text": "[10] https://openreview.net/pdf?id=uXl3bZLkr3c",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 05</strong> &nbsp; A binary example with one adjustable logit",
+      "speech": "For a single logit the derivative of entropy with respect to p is the log of one minus p divided by p. This is minus the logit. Multiply by the sigmoid derivative p times one minus p. To isolate the direction of the update imagine changing the logit directly. This scalar step illustrates the entropy signal. Real Tent updates many shared affine parameters, so another example can affect the result.",
+      "shapes": [
+        {
+          "id": "l7_5_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Entropy can reinforce an error",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_5_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "p=\\sigma(z),\\quad H=-p\\log p-(1-p)\\log(1-p),\\quad H^{\\prime}(z)=-z\\,p(1-p)",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_5_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "At z = 0.4, p ≈ 0.599 and the entropy gradient is about −0.096.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 05</strong> &nbsp; Take a half-step and inspect the hidden label",
+      "speech": "The initial decision favours class one. With the true label one, the change helps. With the true label zero, the same step makes the wrong answer more confident. At exactly zero the entropy gradient vanishes even though uncertainty is maximal. What happens if the learner repeatedly reinforces the same mistaken decision?",
+      "shapes": [
+        {
+          "id": "l7_5_1_0",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "tex": "z^+=0.4-0.5(-0.096)=0.448,\\qquad \\sigma(z^+)\\simeq0.610",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_5_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "Confidence rises in both cases. If y = 0, the true log loss rises too.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 06</strong> &nbsp; Niu et al. · Which examples should drive adaptation? &nbsp; <a href=\"https://openreview.net/pdf?id=g2YraF75Tj\" target=\"_blank\" rel=\"noopener noreferrer\">Paper [64]</a>",
+      "speech": "Suppose the stream contains tiny batches, a changing mixture of corruptions or long runs of one class. Batch statistics can become unreliable. Niu and colleagues study group or layer normalisation to remove dependence on other samples for these statistics. Even then, some uncertain examples can produce disruptive gradients. Sharpness-Aware and Reliable entropy minimisation, abbreviated SAR, screens examples by entropy before updating the model. It still predicts for the examples it excludes.",
+      "shapes": [
+        {
+          "id": "l7_6_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "SAR makes entropy updates more stable",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_6_0_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 95,
+          "rot": 0,
+          "z": 112,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Test examples",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_6_0_2",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 142,
+          "rot": 0,
+          "z": 113,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_6_0_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 95,
+          "rot": 0,
+          "z": 114,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Keep low entropy\nfor adaptation",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_6_0_4",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 142,
+          "rot": 0,
+          "z": 115,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_6_0_5",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 95,
+          "rot": 0,
+          "z": 116,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Compute gradient",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 06</strong> &nbsp; Seek a low loss that survives a small weight change",
+      "speech": "Let theta denote the adjustable parameters and R the examples retained by the entropy threshold. First perturb theta a short distance uphill in the direction of the entropy gradient. Then evaluate the gradient there and take a downhill step from the original theta. The inner maximisation asks how bad the loss could become in a neighbourhood of radius rho. The two gradient evaluations approximate this calculation.",
+      "shapes": [
+        {
+          "id": "l7_6_1_0",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 240,
+          "rot": 0,
+          "z": 117,
+          "props": {
+            "tex": "\\min_\\theta\\max_{\\|\\delta\\|_2\\leq\\rho}\\; H_R(\\theta+\\delta)",
+            "color": "blue",
+            "scale": 1.05,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_6_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 338,
+          "rot": 0,
+          "z": 118,
+          "props": {
+            "text": "A narrow minimum can have high entropy just a small step away.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 06</strong> &nbsp; Monitor the stream for collapse",
+      "speech": "A model that assigns almost every input to one class with high confidence can achieve very low entropy. SAR tracks a moving average of the entropy loss. A value below a small recovery threshold triggers restoration of the original parameters. The sample filter and the recovery trigger have different jobs. The first excludes uncertain inputs from an update. The second treats persistently extreme confidence as a warning.",
+      "shapes": [
+        {
+          "id": "l7_6_2_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 448,
+          "rot": 0,
+          "z": 119,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Perturb uphill",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_6_2_1",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 495,
+          "rot": 0,
+          "z": 120,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_6_2_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 448,
+          "rot": 0,
+          "z": 121,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Descend using the\nnew gradient",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_6_2_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 495,
+          "rot": 0,
+          "z": 122,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_6_2_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 448,
+          "rot": 0,
+          "z": 123,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Monitor entropy\nand reset if needed",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_6_2_5",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 570,
+          "rot": 0,
+          "z": 124,
+          "props": {
+            "text": "Low entropy can indicate a good prediction or a collapsed model.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_6_2_6",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "[64] https://openreview.net/pdf?id=g2YraF75Tj",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 07</strong> &nbsp; Which of two examples enters the update?",
+      "speech": "For a binary prediction with probability p we use the entropy from the preceding example. The probabilities here refer to class one for two different inputs. We keep the example with probability 0.9. In this toy model the adjustable parameter is its logit, log nine, approximately 2.197. The derivative is negative, so moving uphill means reducing the logit.",
+      "shapes": [
+        {
+          "id": "l7_7_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "SAR in one dimension",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_7_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "H(0.9)=0.325,\\qquad H(0.55)=0.688,\\qquad E_0=0.5",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_7_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "With natural logs and this illustrative threshold, only the first qualifies.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 07</strong> &nbsp; Take a perturbation of radius 0.1 &nbsp; <a href=\"https://openreview.net/pdf?id=g2YraF75Tj\" target=\"_blank\" rel=\"noopener noreferrer\">[64] https://openreview.net/pdf?id=g2YraF75Tj</a>",
+      "speech": "At 2.097 the probability is about 0.891 and the entropy remains below the threshold. With a learning rate of one half, the update adds about 0.102 to the original logit. An ordinary entropy step would add about 0.099. The distinction is where we measure the slope. Sharpness awareness need not make the step smaller, and a confidently wrong example can still pass the filter.",
+      "shapes": [
+        {
+          "id": "l7_7_1_0",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "tex": "z_{\\rm pert}=2.097,\\quad H^{\\prime}(z_{\\rm pert})\\simeq-0.204,\\quad z^+\\simeq2.299",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_7_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "Start at 2.197 and subtract half the perturbed gradient.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_7_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "[64] https://openreview.net/pdf?id=g2YraF75Tj",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 08</strong> &nbsp; Kim et al. · What changed in the table? &nbsp; <a href=\"https://arxiv.org/abs/2407.10784\" target=\"_blank\" rel=\"noopener noreferrer\">Paper [65]</a>",
+      "speech": "Suppose we can query a classifier but cannot update its weights. AdapTable compares the values in each incoming column with its source mean. A graph network treats columns as nodes and combines information across related columns. A calibrator trained using source data combines this shift information with each prediction. It estimates a temperature for each row. The trained classifier stays fixed.",
+      "shapes": [
+        {
+          "id": "l7_8_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "AdapTable adjusts a fixed classifier’s output",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_8_0_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 95,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Column shifts",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_8_0_2",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 142,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_8_0_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 95,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Graph over columns",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_8_0_4",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 142,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_8_0_5",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 95,
+          "rot": 0,
+          "z": 111,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Temperature\nfor each row",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 08</strong> &nbsp; Use relative uncertainty to calibrate each prediction",
+      "speech": "The method uses quantiles of the estimated temperatures within the batch to distinguish more and less uncertain examples. Dividing logits by a large positive temperature softens a prediction. A small temperature sharpens it. The most likely class for a single row stays the same at this point, yet two rows can change places when ranked by the probability of one class.",
+      "shapes": [
+        {
+          "id": "l7_8_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 112,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Frozen model\nlogits per row",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_8_1_1",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 292,
+          "rot": 0,
+          "z": 113,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_8_1_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 245,
+          "rot": 0,
+          "z": 114,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Scale logits using\nrow uncertainty",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_8_1_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 292,
+          "rot": 0,
+          "z": 115,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_8_1_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 245,
+          "rot": 0,
+          "z": 116,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Calibrated\nprobabilities",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 08</strong> &nbsp; Allow the class proportions to change",
+      "speech": "The label distribution handler combines a debiased estimate from this batch with a running estimate from preceding batches. It reweights calibrated probabilities by the estimated target to source class ratios, renormalises and averages the result with the calibrated prediction. This assumes some continuity in the stream. A sudden reversal can make the running estimate misleading.",
+      "shapes": [
+        {
+          "id": "l7_8_2_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 405,
+          "rot": 0,
+          "z": 117,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Estimate new\nclass proportions",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_8_2_1",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 452,
+          "rot": 0,
+          "z": 118,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_8_2_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 405,
+          "rot": 0,
+          "z": 119,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Correct class odds",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_8_2_3",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 452,
+          "rot": 0,
+          "z": 120,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_8_2_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 405,
+          "rot": 0,
+          "z": 121,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Average corrected\nand calibrated",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_8_2_5",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 545,
+          "rot": 0,
+          "z": 122,
+          "props": {
+            "text": "A classifier exposing class scores can support this idea even with fixed splits.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_8_2_6",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "[65] https://arxiv.org/abs/2407.10784",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 09</strong> &nbsp; Illustrate the correction with an assumed effective temperature",
+      "speech": "Imagine a classifier that estimates the probability of a late delivery. A supplier mix has changed. For one order the classifier gives a probability of 0.8. We supply an effective temperature for the example to isolate the arithmetic after the calibrator. Halving the log odds takes the square root of the odds. The model still favours a late delivery.",
+      "shapes": [
+        {
+          "id": "l7_9_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "AdapTable with two classes",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_9_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "p=0.8,\\quad T=2,\\quad \\tilde p=\\sigma(\\log(4)/2)=2/3",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_9_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "The original odds of 4 to 1 become 2 to 1.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 09</strong> &nbsp; Suppose the late fraction falls from one half to one quarter &nbsp; <a href=\"https://arxiv.org/abs/2407.10784\" target=\"_blank\" rel=\"noopener noreferrer\">[65] https://arxiv.org/abs/2407.10784</a>",
+      "speech": "Assume the handler estimates the new class proportion as one quarter. Multiply each class weight by its own target to source ratio. The resulting weights are one and one and a half. After normalisation the late probability is 0.4. Averaging tempers this correction. Before transferring the idea to Numerai, consider whether the target construction leaves much room for the class proportions to change.",
+      "shapes": [
+        {
+          "id": "l7_9_1_0",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "tex": "p_{\\rm aligned}=\\frac{2(0.25/0.5)}{2(0.25/0.5)+1(0.75/0.5)}=0.4,\\quad \\bar p=0.533",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_9_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "The final estimate averages 0.667 and 0.400.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_9_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "[65] https://arxiv.org/abs/2407.10784",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 10</strong> &nbsp; Compare two forecasts for the same stocks on the same date",
+      "speech": "We ran a walk-forward experiment on Numerai using target_jupiter_60. Every six months we added a new MLP trained on historical data with a 60-business-day gap before the forecast interval. Each network learned by cross-entropy to predict which of five target values a stock would receive. For each date we used the same saved networks and ensemble weights twice. Only the prediction procedure changed. In the standard run we used the stored batch normalisation statistics and left the networks unchanged.",
+      "shapes": [
+        {
+          "id": "l7_10_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Numerai experiment with and without TENT",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_10_0_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 80,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "Each MLP predicts probabilities for the five possible target values.",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.98,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_10_0_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 155,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Standard MLP\nUse training statistics",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_10_0_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 155,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "TENT · Fresh copy of each MLP\nUse all stocks on today’s date",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 10</strong> &nbsp; Adapt each copy on today’s unlabelled stocks",
+      "speech": "We passed all the stocks for one date through each copied network as a single batch. Each batch normalisation layer used the current batch mean and variance. Dropout stayed off. For each stock we computed the entropy of its five predicted probabilities, then averaged these entropies over stocks. We took three Adam steps at a learning rate of 0.001 on that mean entropy. Only the batch normalisation scales and shifts could change. All dense layer weights and biases stayed frozen. No target values for this date entered the update.",
+      "shapes": [
+        {
+          "id": "l7_10_1_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 292,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "TENT minimises mean entropy over stocks using only today’s features.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 0.93,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_10_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 350,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "3 Adam steps at 0.001 update only batch normalisation scales and shifts.",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.91,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 10</strong> &nbsp; Predict again, rank the stocks and discard the copies",
+      "speech": "After adaptation we ran the same stocks through each updated network again. Both runs converted the five probabilities into one score per stock by taking the expected target. For example, multiply each of the five target values by the probability directly below it and add. The result is 0.55. The probabilities determine the entropy loss. The scalar score determines the stock’s rank in that network. The ensemble combined weighted votes for stocks above the median rank and broke ties by weighted mean rank. We discarded the copies and started again from the saved models on the next date.",
+      "shapes": [
+        {
+          "id": "l7_10_2_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 440,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "text": "Target value             0   0.25   0.50   0.75   1.00\nExample probability   0.10   0.20   0.30   0.20   0.20",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.88,
+            "font": "mono",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_10_2_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 567,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "text": "Expected target = 0.55 for this stock. Rank stocks, then combine ranks.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_10_2_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "text": "After each date, discard the adapted copies. The saved MLPs stay unchanged.",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 11</strong> &nbsp; March snapshots of the running sum of date-wise CORR",
+      "speech": "The blue bars show the running sum of CORR for the standard ensemble at seven March snapshots. Each height includes all scored dates since the start. For example, the cumulative score drops from about 0.73 to 0.63 between the first two snapshots. These are sums of correlations, not portfolio returns. The mean across all dates is about 0.00732.",
+      "shapes": [
+        {
+          "id": "l7_11_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Numerai MLP ensemble on 366 matched dates",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_11_0_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 66,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "Cumulative CORR   ·   target_jupiter_60   ·   29 Mar 2019 to 27 Mar 2026",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.9,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_11_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 200,
+          "y": 125,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "Standard    2.679",
+            "w": 370,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_11_0_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 48,
+          "y": 417.00201766406974,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "geo": "rectangle",
+            "w": 46,
+            "h": 72.99798233593026,
+            "label": "",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_11_0_4",
+          "typeName": "shape",
+          "type": "text",
+          "x": 54,
+          "y": 502,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "2020",
+            "w": 110,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_11_0_5",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 199,
+          "y": 426.9707688967253,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "geo": "rectangle",
+            "w": 46,
+            "h": 63.02923110327472,
+            "label": "",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_11_0_6",
+          "typeName": "shape",
+          "type": "text",
+          "x": 205,
+          "y": 502,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "text": "2021",
+            "w": 110,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_11_0_7",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 350,
+          "y": 396.1813250415089,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "geo": "rectangle",
+            "w": 46,
+            "h": 93.81867495849107,
+            "label": "",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_11_0_8",
+          "typeName": "shape",
+          "type": "text",
+          "x": 356,
+          "y": 502,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "text": "2022",
+            "w": 110,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_11_0_9",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 501,
+          "y": 295.97484378116155,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "geo": "rectangle",
+            "w": 46,
+            "h": 194.02515621883845,
+            "label": "",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_11_0_10",
+          "typeName": "shape",
+          "type": "text",
+          "x": 507,
+          "y": 502,
+          "rot": 0,
+          "z": 111,
+          "props": {
+            "text": "2023",
+            "w": 110,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_11_0_11",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 652,
+          "y": 277.69037129304206,
+          "rot": 0,
+          "z": 112,
+          "props": {
+            "geo": "rectangle",
+            "w": 46,
+            "h": 212.3096287069579,
+            "label": "",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_11_0_12",
+          "typeName": "shape",
+          "type": "text",
+          "x": 658,
+          "y": 502,
+          "rot": 0,
+          "z": 113,
+          "props": {
+            "text": "2024",
+            "w": 110,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_11_0_13",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 803,
+          "y": 255.3206935536816,
+          "rot": 0,
+          "z": 114,
+          "props": {
+            "geo": "rectangle",
+            "w": 46,
+            "h": 234.6793064463184,
+            "label": "",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_11_0_14",
+          "typeName": "shape",
+          "type": "text",
+          "x": 809,
+          "y": 502,
+          "rot": 0,
+          "z": 115,
+          "props": {
+            "text": "2025",
+            "w": 110,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_11_0_15",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 954,
+          "y": 222.12223312351966,
+          "rot": 0,
+          "z": 116,
+          "props": {
+            "geo": "rectangle",
+            "w": 46,
+            "h": 267.87776687648034,
+            "label": "",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_11_0_16",
+          "typeName": "shape",
+          "type": "text",
+          "x": 960,
+          "y": 502,
+          "rot": 0,
+          "z": 117,
+          "props": {
+            "text": "2026",
+            "w": 110,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 11</strong> &nbsp; Compare the same dates after episodic adaptation",
+      "speech": "The green bars show the adapted ensemble. Its mean CORR is about 0.00794. The paired mean gain is about 0.00062, with higher CORR on 192 of 366 dates. The endpoint difference is about 0.228. This is one walk-forward comparison. Adjacent dates may share outcome windows, so a count of wins is no test of statistical significance. This comparison measures the combined effect of using current batch statistics and updating the scales and shifts. It cannot isolate the gain from the gradient steps alone.",
+      "shapes": [
+        {
+          "id": "l7_11_1_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 600,
+          "y": 125,
+          "rot": 0,
+          "z": 118,
+          "props": {
+            "text": "TENT    2.907",
+            "w": 370,
+            "color": "green",
+            "size": "m",
+            "scale": 1.03,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_11_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 98,
+          "y": 416.67222500858145,
+          "rot": 0,
+          "z": 119,
+          "props": {
+            "geo": "rectangle",
+            "w": 46,
+            "h": 73.32777499141856,
+            "label": "",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_11_1_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 249,
+          "y": 416.27952570445404,
+          "rot": 0,
+          "z": 120,
+          "props": {
+            "geo": "rectangle",
+            "w": 46,
+            "h": 73.72047429554594,
+            "label": "",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_11_1_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 400,
+          "y": 387.5466176194433,
+          "rot": 0,
+          "z": 121,
+          "props": {
+            "geo": "rectangle",
+            "w": 46,
+            "h": 102.4533823805567,
+            "label": "",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_11_1_4",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 551,
+          "y": 290.0348197440786,
+          "rot": 0,
+          "z": 122,
+          "props": {
+            "geo": "rectangle",
+            "w": 46,
+            "h": 199.96518025592138,
+            "label": "",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_11_1_5",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 702,
+          "y": 262.0016425768345,
+          "rot": 0,
+          "z": 123,
+          "props": {
+            "geo": "rectangle",
+            "w": 46,
+            "h": 227.9983574231655,
+            "label": "",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_11_1_6",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 853,
+          "y": 228.6006425899492,
+          "rot": 0,
+          "z": 124,
+          "props": {
+            "geo": "rectangle",
+            "w": 46,
+            "h": 261.3993574100508,
+            "label": "",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_11_1_7",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 1004,
+          "y": 199.32784635417198,
+          "rot": 0,
+          "z": 125,
+          "props": {
+            "geo": "rectangle",
+            "w": 46,
+            "h": 290.672153645828,
+            "label": "",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_11_1_8",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 595,
+          "rot": 0,
+          "z": 126,
+          "props": {
+            "text": "Mean CORR rose from 0.00732 to 0.00794. TENT led on 192 dates.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 12</strong> &nbsp; What happens if we double every final score?",
+      "speech": "Take two stocks with expected targets of 0.55 and 0.52. Multiplying both scores by two leaves A ahead. The same holds for every pair under any common strictly increasing transformation. Numerai ranks the predictions within each date, so an unchanged ordering with unchanged ties gives exactly the same CORR.",
+      "shapes": [
+        {
+          "id": "l7_12_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "When can TENT change CORR?",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_12_0_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 90,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "A common rescaling of the final scores preserves their order.",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.98,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_12_0_2",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 170,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "tex": "0.55 > 0.52 \\quad\\Rightarrow\\quad 1.10 > 1.04",
+            "color": "blue",
+            "scale": 1,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_12_0_3",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 250,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "text": "Same ranks and ties give the same CORR.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 12</strong> &nbsp; Changing two internal scales can reverse the order",
+      "speech": "Now consider a simple illustration with two normalised features whose scaled values add to give a score. Stock A exceeds B by one unit on the first feature and trails by 0.9 on the second. With both scales equal to one the difference is positive. Lower the first scale to 0.8 and leave the second at one. The difference turns negative. This illustrates why a change inside the network can reorder stocks. The experiment recorded the resulting CORR, without attributing the improvement to particular channels.",
+      "shapes": [
+        {
+          "id": "l7_12_1_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 345,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "Two features contribute +1 and −0.9 to the score difference A − B.",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.94,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_12_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 430,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Equal scales\n1 − 0.9 = +0.1     A leads",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_12_1_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 430,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "First scale reduced to 0.8\n0.8 − 0.9 = −0.1     B leads",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_12_1_3",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 565,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "text": "TENT updates internal scales and shifts before the MLP produces scores.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_12_1_4",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "text": "Numerai CORR · https://docs.numer.ai/numerai-tournament/scoring/correlation-corr",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 13</strong> &nbsp; Antoniou and Storkey · Start with a supervised inner loop &nbsp; <a href=\"https://arxiv.org/pdf/1905.10295\" target=\"_blank\" rel=\"noopener noreferrer\">Paper [9]</a>",
+      "speech": "Start each episode from shared weights phi. Fit the base network to the labelled support examples with the usual supervised loss. This gives a task-specific model with weights w S. Run that model on the unlabelled target set. The paper calls these inputs the target set. We use the word query to keep the notation of Lecture 4. At this point ordinary MAML could stop and issue its predictions.",
+      "shapes": [
+        {
+          "id": "l7_13_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Self-Critique and Adapt learns a loss",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_13_0_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 90,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Initial weights ϕ",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_13_0_2",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 137,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_13_0_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 90,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Fit on labelled S",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_13_0_4",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 137,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_13_0_5",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 90,
+          "rot": 0,
+          "z": 111,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Predict on X_Q",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 13</strong> &nbsp; Let a critic turn the prediction into a scalar",
+      "speech": "In the prediction-conditioned version of Self-Critique and Adapt, or SCA, a second network reads the base learner’s predictions. Its scalar outputs are aggregated into a loss. Backpropagate that loss through the predictions into the base learner, change its local weights, and predict the same target inputs again. The critic is trained to induce a useful update. It need never output an estimate of the true cross-entropy.",
+      "shapes": [
+        {
+          "id": "l7_13_1_0",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 930,
+          "y": 184,
+          "rot": 0,
+          "z": 112,
+          "props": {
+            "dx": 0,
+            "dy": 60,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_13_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 248,
+          "rot": 0,
+          "z": 113,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 90,
+            "label": "Critic Cψ",
+            "labelSize": "m",
+            "color": "orange",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_13_1_2",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 760,
+          "y": 293,
+          "rot": 0,
+          "z": 114,
+          "props": {
+            "dx": -36,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_13_1_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 248,
+          "rot": 0,
+          "z": 115,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 90,
+            "label": "Update local w",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_13_1_4",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 380,
+          "y": 293,
+          "rot": 0,
+          "z": 116,
+          "props": {
+            "dx": -36,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_13_1_5",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 248,
+          "rot": 0,
+          "z": 117,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 90,
+            "label": "Predict again",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 13</strong> &nbsp; Train the critic on earlier episodes",
+      "speech": "Only during meta-training do we reveal the true query labels to the outer loss. That loss evaluates the predictions after the critic step. A gradient through the update changes the critic parameters and the shared initialisation. Repeat over tasks. At deployment the trained critic remains fixed, and the same inner computations can run without knowing any query answers.",
+      "shapes": [
+        {
+          "id": "l7_13_2_0",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 170,
+          "y": 338,
+          "rot": 0,
+          "z": 118,
+          "props": {
+            "dx": 0,
+            "dy": 73,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_13_2_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 415,
+          "rot": 0,
+          "z": 119,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Reveal Y_Q in training",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_13_2_2",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 344,
+          "y": 462,
+          "rot": 0,
+          "z": 120,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_13_2_3",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 380,
+          "y": 415,
+          "rot": 0,
+          "z": 121,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Score final predictions",
+            "labelSize": "m",
+            "color": "violet",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_13_2_4",
+          "typeName": "shape",
+          "type": "arrow",
+          "x": 724,
+          "y": 462,
+          "rot": 0,
+          "z": 122,
+          "props": {
+            "dx": 32,
+            "dy": 0,
+            "bend": 0,
+            "color": "grey",
+            "size": "s",
+            "dash": "solid"
+          }
+        },
+        {
+          "id": "l7_13_2_5",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 760,
+          "y": 415,
+          "rot": 0,
+          "z": 123,
+          "props": {
+            "geo": "rectangle",
+            "w": 340,
+            "h": 94,
+            "label": "Improve ϕ and ψ",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_13_2_6",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 560,
+          "rot": 0,
+          "z": 124,
+          "props": {
+            "text": "The outer loss judges the effect of following the critic’s gradient.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_13_2_7",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "[9] https://arxiv.org/pdf/1905.10295",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 14</strong> &nbsp; Differentiate the update from Lecture 4",
+      "speech": "Write the critic gradient as g of psi. A tiny change in psi changes that gradient, which changes the updated weights, which changes the true query loss. This is why an arbitrary auxiliary loss can become useful through training. The only way the critic affects J in the simplified diagram is through the update. We take a derivative of a gradient, just as when differentiating an inner step in MAML.",
+      "shapes": [
+        {
+          "id": "l7_14_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "How does the critic receive credit?",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_14_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "w^+=w_S-\\alpha\\left.\\nabla_w C_\\psi(f_w(X_Q))\\right|_{w=w_S},\\qquad J=L_Q(w^+)",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_14_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "Hold the support fit fixed while tracing the path from ψ to the outer loss.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 14</strong> &nbsp; Follow the gradient back to the critic &nbsp; <a href=\"https://arxiv.org/pdf/1905.10295\" target=\"_blank\" rel=\"noopener noreferrer\">[9] https://arxiv.org/pdf/1905.10295</a>",
+      "speech": "The mixed derivative tells us how the direction suggested by the critic depends on its parameters. A constant added to its output changes the displayed loss but leaves this direction unchanged. Recall the first-order approximation in Lecture 4. There was a direct path from the initialisation to the final weights. The critic here has no such direct path. Blindly detaching its inner gradient would eliminate the route needed to train it.",
+      "shapes": [
+        {
+          "id": "l7_14_1_0",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "tex": "g_\\psi=\\nabla_w C_\\psi,\\qquad \\nabla_\\psi J=-\\alpha(\\partial g_\\psi/\\partial\\psi)^\\top\\nabla_{w^+}L_Q",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_14_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "Stopping the gradient through g removes this training signal for ψ.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_14_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 665,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "[9] https://arxiv.org/pdf/1905.10295",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 15</strong> &nbsp; Use one scalar logit as the whole local model",
+      "speech": "Return to the same logit of 0.4 used for TENT. Suppose the support fit leaves one logit at point four. A sigmoid converts that to the probability of class one. Replace the paper’s neural critic with a deliberately simple quadratic. Its parameter psi acts as a preferred logit. The derivative at point four is minus point six. Subtract half this derivative to get point seven. This increases the class-one probability to about point six six eight. We still do not know whether this helps.",
+      "shapes": [
+        {
+          "id": "l7_15_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "A critic can learn which way to move",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_15_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "z=0.4,\\quad p=\\sigma(z)=0.599,\\qquad C_\\psi(z)=\\tfrac12(z-\\psi)^2",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_15_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "Teaching example with ψ = 1 and α = 0.5. No query label enters the step.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 15</strong> &nbsp; Reveal one historical answer",
+      "speech": "For binary cross-entropy the derivative with respect to the new logit is the updated probability minus the true binary label. The updated logit depends on psi with slope one half. The positive outer gradient therefore lowers psi. If the true answer had been one, the gradient would be negative. Across tasks a useful critic must exploit features of the predictions that distinguish these cases. One scalar preference cannot do that on its own.",
+      "shapes": [
+        {
+          "id": "l7_15_1_0",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "tex": "z^+=0.7,\\quad y=0,\\quad \\frac{dJ}{d\\psi}=(\\sigma(z^+)-y)\\,\\alpha\\simeq0.334",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_15_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "With outer step size 0.3, ψ moves from 1 to about 0.900.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 16</strong> &nbsp; Compare the computational pattern",
+      "speech": "At the level of an update template the earlier SCA paper gives a broader idea. A critic able to represent entropy could induce an entropy step if we also matched the trainable parameters and the starting state. This is a conceptual relation. It does not imply that the two published protocols have the same assumptions or that the earlier paper evaluated the later algorithm.",
+      "shapes": [
+        {
+          "id": "l7_16_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Does self-critique generalise Tent?",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_16_0_1",
+          "typeName": "shape",
+          "type": "math",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "tex": "w^+=w-\\alpha\\nabla_w U(f_w(X_Q))",
+            "color": "blue",
+            "scale": 1.13,
+            "display": true
+          }
+        },
+        {
+          "id": "l7_16_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "SCA learns U across tasks. Tent specifies U as entropy.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 16</strong> &nbsp; Compare what each protocol needs",
+      "speech": "In SCA the support set typically identifies the task and the critic has been trained on related episodes. In Tent the trained source classifier already defines the classes. If a batch has only one class, confidence may still be justified, but class composition changes the statistics. A rule forcing balanced outputs would introduce another potentially incorrect assumption. The choice of objective and the deployment protocol are separate decisions.",
+      "shapes": [
+        {
+          "id": "l7_16_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "SCA · 2019\nLabelled support and a trained critic",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_16_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 380,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "Tent · 2021\nSource model and target batches",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_16_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "Which assumption would fail if the new batch came from just one class?",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 17</strong> &nbsp; Connect the first seven lectures",
+      "speech": "Lecture 1 distinguished experience across tasks from adaptation within a task. Lecture 2 introduced Numerai and its ranking metric. The MLP experiment connects these ideas to the current cross-section of stocks. TENT uses the same entropy objective on every date. Self-Critique and Adapt learns its objective from the consequences of updates on earlier tasks. In both cases the query labels are unavailable during the test-time update.",
+      "shapes": [
+        {
+          "id": "l7_17_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "What has the learner learned to change?",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_17_0_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 110,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "L3 · Choose neighbours\nL4 · Learn an initialisation",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_17_0_2",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 110,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "L5 · Adapt through drift\nL6 · Condition on context",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_17_0_3",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 245,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "text": "L7 asks which signal can guide an update before the answers arrive.",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 17</strong> &nbsp; Quiz 2 · 8 February",
+      "speech": "For any proposed method, identify the state that survives across dates, what gets reset and which outcomes the learner is allowed to use. Explain why recomputing batch statistics may matter without an optimisation step, and why reducing entropy may leave CORR unchanged. Then explain how a learned critic can receive a training signal from labels it will never see at deployment.",
+      "shapes": [
+        {
+          "id": "l7_17_1_0",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 0,
+          "y": 380,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "What is available at prediction?\nWhat can change the ranking?",
+            "labelSize": "m",
+            "color": "blue",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_17_1_1",
+          "typeName": "shape",
+          "type": "geo",
+          "x": 580,
+          "y": 380,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "geo": "rectangle",
+            "w": 520,
+            "h": 95,
+            "label": "What was learned across tasks?\nWhich comparison tests it?",
+            "labelSize": "m",
+            "color": "green",
+            "size": "s",
+            "dash": "solid",
+            "fill": "semi",
+            "font": "sans"
+          }
+        },
+        {
+          "id": "l7_17_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 550,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "text": "L8 and L9 take up published approaches to adapting trees and ensembles.",
+            "w": 1100,
+            "color": "violet",
+            "size": "m",
+            "scale": 1.03,
+            "font": "handwriting",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "text": "<strong>Lecture 7 / 18</strong> &nbsp; Read the original methods",
+      "speech": "Read Wang and colleagues for the original entropy objective and Niu and colleagues for the failure modes. Compare their choices of normalisation. Kim and colleagues illustrate how a fixed classifier can be adapted through its outputs. Antoniou and Storkey give the meta-learning perspective on learning a loss.",
+      "shapes": [
+        {
+          "id": "l7_18_0_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 0,
+          "rot": 0,
+          "z": 101,
+          "props": {
+            "text": "Readings and resources for Lecture 7",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 1.29,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_18_0_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 85,
+          "rot": 0,
+          "z": 102,
+          "props": {
+            "text": "[10] Wang et al. · Tent · ICLR 2021",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_18_0_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 119,
+          "rot": 0,
+          "z": 103,
+          "props": {
+            "text": "https://openreview.net/pdf?id=uXl3bZLkr3c",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.77,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_18_0_3",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 168,
+          "rot": 0,
+          "z": 104,
+          "props": {
+            "text": "[64] Niu et al. · SAR · ICLR 2023",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_18_0_4",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 202,
+          "rot": 0,
+          "z": 105,
+          "props": {
+            "text": "https://openreview.net/pdf?id=g2YraF75Tj",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.77,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_18_0_5",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 251,
+          "rot": 0,
+          "z": 106,
+          "props": {
+            "text": "[65] Kim et al. · AdapTable · NeurIPS TRL Workshop 2024",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_18_0_6",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 285,
+          "rot": 0,
+          "z": 107,
+          "props": {
+            "text": "https://arxiv.org/abs/2407.10784",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.77,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_18_0_7",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 334,
+          "rot": 0,
+          "z": 108,
+          "props": {
+            "text": "[9] Antoniou and Storkey · Self-Critique and Adapt · 2019",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_18_0_8",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 368,
+          "rot": 0,
+          "z": 109,
+          "props": {
+            "text": "https://arxiv.org/pdf/1905.10295",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.77,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    },
+    {
+      "text": "<strong>Lecture 7 / 18</strong> &nbsp; Connect the readings to the experiment",
+      "speech": "The Numerai scoring definition explains why the order of scores matters. The paired chart comes from the course experiment. Its bars show the running sums of date-wise CORR for the same 366 dates.",
+      "shapes": [
+        {
+          "id": "l7_18_1_0",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 417,
+          "rot": 0,
+          "z": 110,
+          "props": {
+            "text": "Numerai · Correlation (CORR)",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.86,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_18_1_1",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 451,
+          "rot": 0,
+          "z": 111,
+          "props": {
+            "text": "https://docs.numer.ai/numerai-tournament/scoring/correlation-corr",
+            "w": 1100,
+            "color": "blue",
+            "size": "m",
+            "scale": 0.77,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_18_1_2",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 530,
+          "rot": 0,
+          "z": 112,
+          "props": {
+            "text": "Course experiment · MLP walk-forward ensemble · target_jupiter_60",
+            "w": 1100,
+            "color": "black",
+            "size": "m",
+            "scale": 0.9,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        },
+        {
+          "id": "l7_18_1_3",
+          "typeName": "shape",
+          "type": "text",
+          "x": 0,
+          "y": 580,
+          "rot": 0,
+          "z": 113,
+          "props": {
+            "text": "Checkpoint comparison 20261226T093358546657Z · 366 matched dates",
+            "w": 1100,
+            "color": "grey",
+            "size": "m",
+            "scale": 0.76,
+            "font": "sans",
+            "align": "start",
+            "autosize": false
+          }
+        }
+      ]
+    }
+  ]
+]
